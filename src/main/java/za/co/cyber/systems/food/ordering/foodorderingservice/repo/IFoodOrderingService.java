@@ -1,0 +1,45 @@
+package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
+
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exception.FailedToPlaceOrderException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exception.ShopNotFoundException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.MenuNotFoundException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
+
+import java.io.InputStream;
+import java.util.List;
+import java.util.Optional;
+
+public interface IFoodOrderingService {
+    public MenuItem saveMenu(MenuItem menuItem, InputStream inputStream);
+     public Shop saveShop(Shop shop, InputStream inputStream);
+    public Shop findVerificationCodeByShopName(String shopName);
+    public Optional<MenuItem> findMenuByName(String menuName);
+    public List<MenuItem> findAllMenu();
+    public Order saveOrder(Order order);
+    public List<Order> findAllOrders();
+    public List<Shop> findAllShop();
+    public MenuItem updateMenu(MenuItem updatedMenuItem, String name, InputStream incomingImageData);
+    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
+    public List<PlaceOrder> findAllOrdersByStatus(String status);
+    public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException;
+    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
+
+    public Shop findShopByName(String name);
+    public void verifyStore(Shop verifyShop);
+
+    public List<MenuCategory> findAllMenuCategory();
+    public MenuCategory saveMenuCategory(List<MenuCategory> menuCategoryList, InputStream inputStream);
+
+    public MenuCategory findMenuCategoryById(String id);
+
+        public List<MenuItem> findMenuItemByShopId(String shopId, String categoryId);
+    public List<MenuItem> findMenuItemByCategoryId(String categoryId);
+
+    public Optional<Shop> findShopById(String shopId) throws ShopNotFoundException;
+    public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId);
+    public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId,String status);
+    public StoreOwnerLoginResponseDto findShopByUsername(String username);
+    public MenuItem findMenuItemById(String menuItemId);
+    public long findOrderCountByShopId(String shopId,String orderStatus);
+    }

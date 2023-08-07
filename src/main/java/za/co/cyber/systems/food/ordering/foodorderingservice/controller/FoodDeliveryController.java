@@ -1,0 +1,361 @@
+package za.co.cyber.systems.food.ordering.foodorderingservice.controller;
+
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.NonNull;
+import org.bson.LazyBSONList;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exception.FailedToPlaceOrderException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exception.ShopNotFoundException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
+import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
+import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidatorService;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+@RestController
+@RequestMapping(value = "/food-ordering-service-api/v1")
+public class FoodDeliveryController {
+
+    private Logger logger = LoggerFactory.getLogger(FoodDeliveryController.class);
+    private final FoodOrderingService foodOrderingService;
+
+    @Autowired
+    private ShopValidatorService shopValidatorService;
+
+    @Autowired
+    public FoodDeliveryController(FoodOrderingService foodOrderingService) {
+        this.foodOrderingService = foodOrderingService;
+    }
+
+    private static void openReadWriteToAFile(String message) {
+        String filename = "/Users/cyberwonderdev/development/learn-dev/java/food-ordering-service/Tests Java InputStream";
+        try {
+
+            System.out.println("openReadWriteToAFile invoked!");
+
+            FileReader fileReader = new FileReader(filename);
+            BufferedReader bufferedReader = new BufferedReader(fileReader);
+            StringBuffer sb = new StringBuffer();
+
+            String line = null;
+
+            while((line = bufferedReader.readLine()) != null ){
+                sb.append(line);
+;                System.out.println("reading ");
+            }
+            System.out.println("Done "+sb);
+
+           System.out.println("Now writing to a file ");
+
+            OutputStream os = new FileOutputStream(filename);
+            os.write(message.getBytes(StandardCharsets.ISO_8859_1));
+            os.close();
+            System.out.println("Done writing to a file ");
+
+        }catch (IOException e ){
+            System.out.println("Opps " + e.getMessage());
+        }catch (Exception e){}
+    }
+
+
+    @PostMapping(value = "/setup-store", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<String> registerStore(@RequestBody@NonNull Shop shop){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+
+        Shop newShop = foodOrderingService.saveShop(shop, null);
+        logger.info("registerShop  {0}", newShop);
+        if(newShop != null) {
+            return new ResponseEntity<String>("You have signed up successfully!\n" +
+                    "Please check your email to verify your account.", HttpStatus.OK);
+        }else{
+            return new ResponseEntity<String>("Failed to sign up, please try again!",HttpStatus.OK);
+        }
+    }
+
+    @GetMapping("/verify-store")
+    public ResponseEntity<String> verifyStore(@Param("verificationCode") String verificationCode){
+        Shop verifyShop = foodOrderingService.findVerificationCodeByShopName(verificationCode);
+        if(verifyShop != null) {
+            foodOrderingService.verifyStore(verifyShop);//updateShop();
+            return new ResponseEntity<String>("Congratulations, your account has been verified.\n", HttpStatus.OK);
+        }else{
+            return new ResponseEntity<String>("Sorry, we could not verify account. It maybe already verified,\n" +
+                    "or verification code is incorrect.", HttpStatus.OK);
+        }
+    }
+
+
+    @GetMapping("/test-validation/{message}")
+    public ResponseEntity<String> testValidation(@PathVariable("message") String message) throws IOException {
+        //openReadWriteToAFile(message);
+        logger.info("testValidation()!");
+        return new ResponseEntity<>("Order 123 not found", HttpStatus.OK);
+    }
+
+    @GetMapping("/view-place-order")
+    public ResponseEntity<List<PlaceOrder>> findAllPlacedOrders(){
+        List<PlaceOrder> orderList = foodOrderingService.findAllOrdersByStatus("NEW");
+        logger.info("findAllPlacedOrders found {0}",orderList.size());
+        return new ResponseEntity<>(orderList, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-placed-order/{status}")
+    public ResponseEntity<List<PlaceOrder>> findAllPlacedOrdersByStatus(@PathVariable("status") String orderStatus){
+        List<PlaceOrder> orderList = foodOrderingService.findAllOrdersByStatus(orderStatus);
+        logger.info("findAllPlacedOrdersByStatus found {0}",orderList.size());
+        return new ResponseEntity<>(orderList, HttpStatus.OK);
+    }
+
+    @GetMapping("/view/placed/order/{shopId}/{status}")
+    public ResponseEntity<List<PlacedOrders>> findAllPlacedOrdersByShopId(@PathVariable("shopId") String shopId, @PathVariable("status") String status){
+        List<PlaceOrder> placedOrdersList = foodOrderingService.findAllPlacedOrdersByShopIdAndStatus(shopId, status);
+        List<PlacedOrders> placedOrders = buildPlacedOrder(placedOrdersList);
+        logger.info("findAllPlacedOrdersByStatus found {0}",placedOrders.size());
+        return new ResponseEntity<>(placedOrders, HttpStatus.OK);
+    }
+
+    private String getCategoryMenuName(String catId){
+        MenuCategory menuCategory = foodOrderingService.findMenuCategoryById(catId);
+        if(menuCategory != null){
+            return menuCategory.getName();
+        }
+        return "default name";
+    }
+
+    private MenuItem getMenuItem(String menuItemId){
+        MenuItem menuItem =  foodOrderingService.findMenuItemById(menuItemId);
+        if(menuItem!=null){
+            return menuItem;
+        }
+        return menuItem;
+    }
+    private List<PlacedOrders> buildPlacedOrder(List<PlaceOrder> placedOrdersList) {
+        List<PlacedOrders> list = new ArrayList<>();
+        for(PlaceOrder po: placedOrdersList){
+            PlacedOrders placedOrder = new PlacedOrders();
+            placedOrder.setOrderNumber(po.getOrderNumber());
+            placedOrder.setOrderStatus(po.getOrderStatus());
+            placedOrder.setDate(po.getDate());
+            placedOrder.setMenuCategoryName(getCategoryMenuName(po.getCategoryId()));
+
+            for(Order order : po.getListOfOrdersObj()) {
+                placedOrder.setPrice(""+order.getPrice());
+                placedOrder.setQty(""+order.getQuantity());
+                placedOrder.setMenuItemDescription(getMenuItem(order.getMenuItemId()).getDescription());
+                placedOrder.setMenuItemName(getMenuItem(order.getMenuItemId()).getName());
+
+            }
+
+            list.add(placedOrder);
+        }
+        return list;
+    }
+
+
+
+    @GetMapping("/view-shop/{name}")
+    public ResponseEntity<Shop> findShopByName(@PathVariable("name") String name){
+        Shop shop = foodOrderingService.findShopByName(name);
+        logger.info("findShopByName found {0}", shop);
+        return new ResponseEntity<>(shop, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-stores")
+    public ResponseEntity<List<Shop>> findAllStores(){
+        List<Shop> stores = foodOrderingService.findAllShop();
+        logger.info("findShopByName found {0}", stores);
+        return new ResponseEntity<>(stores, HttpStatus.OK);
+    }
+
+
+    @PutMapping("/update-placed-order/{orderNumber}/{status}")
+    public ResponseEntity<PlaceOrder> findUpdatePlacedOrders(@PathVariable("orderNumber") String orderNumber, @PathVariable("status") String orderStatus){
+        PlaceOrder updatedPlaceOrder = foodOrderingService.findOrdersByOrderNumberAndStatus(orderNumber,orderStatus);
+        return new ResponseEntity<>(updatedPlaceOrder, HttpStatus.OK);
+    }
+
+    @GetMapping("/find-order/{orderNumber}")
+    public ResponseEntity<List<PlaceOrder>> findOrder(@PathVariable("orderNumber") String orderNumber){
+        List<PlaceOrder> orderList = foodOrderingService.findOrdersByOrderNumber(orderNumber);
+        return new ResponseEntity<>(orderList, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-menu-item")
+    public ResponseEntity<List<MenuItem>> getViewMenuItem(){
+        List<MenuItem> menuItems = foodOrderingService.findAllMenu();
+        logger.info("view-menu-item found: " + menuItems.size());
+        return new ResponseEntity<>(menuItems, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-menu-item/{shopId}/{categoryId}")
+    public ResponseEntity<List<MenuItem>> getViewMenuItemByShopId(@PathVariable("shopId") String shopId,@PathVariable("categoryId") String categoryId){
+        List<MenuItem> menuItems = foodOrderingService.findMenuItemByShopId(shopId, categoryId);
+        logger.info("view-menu-item found: " + menuItems.size());
+        return new ResponseEntity<>(menuItems, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-menu-category")
+    public ResponseEntity<List<MenuCategory>> viewMenuCategory(){
+        List<MenuCategory> menuCategories = foodOrderingService.findAllMenuCategory();
+        logger.info("findAllMenuCategory found: " + menuCategories.size());
+        return new ResponseEntity<>(menuCategories, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-shops")
+    public ResponseEntity<List<Shop>> getShops(){
+        List<Shop> listOfShops = foodOrderingService.findAllShop();
+        logger.info("getShops found: " + listOfShops.size());
+        return new ResponseEntity<>(listOfShops, HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/client-view-menu")
+    public ResponseEntity<List<ClientMenuView>> getClientDisplayMenu(){
+        List<ClientMenuView> listOfClientMenuView = foodOrderingService.getClientViewMenu();
+        logger.info("getClientDisplayMenu found: " + listOfClientMenuView.size());
+        return new ResponseEntity<>(listOfClientMenuView, HttpStatus.OK);
+    }
+
+
+    @GetMapping(value = "/view-menu/{name}")
+    public ResponseEntity<MenuItem> getDisplayMenuById(@PathVariable("name") String name){
+        MenuItem menuItem = foodOrderingService.findMenuByName(name).orElseThrow();
+        logger.info("getDisplayMenuById found: ", menuItem);
+
+        return new ResponseEntity<>(menuItem, HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/view-shop-order/count/{shopId}/{orderStatus}")
+    public ResponseEntity<String> getOrderCountByshopId(@PathVariable("shopId") String shopId, @PathVariable("orderStatus") String orderStatus){
+
+        long numberOfOrders = foodOrderingService.findOrderCountByShopId(shopId,orderStatus);
+
+        logger.info("getOrderCountByshopId found: "+numberOfOrders);
+
+        return new ResponseEntity<>(""+numberOfOrders, HttpStatus.OK);
+    }
+
+    @PostMapping(value = "/add-menu-item", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<MenuItem> addMenuItem(@RequestBody MenuItem newMenuItem) {//InputStream incomingImageData, @RequestBody Menu newMenu) throws IOException {
+        MenuItem menuItem = foodOrderingService.saveMenu(newMenuItem,null);
+        logger.info("addMenu found ", menuItem);
+        return new ResponseEntity<>(menuItem,HttpStatus.OK);
+    }
+
+    @PostMapping(value = "/add-menu-category", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<MenuCategory> addMenuCategory(@RequestBody List<MenuCategory> newMenuCategory) {//InputStream incomingImageData, @RequestBody Menu newMenu) throws IOException {
+        MenuCategory menuCategory = foodOrderingService.saveMenuCategory(newMenuCategory,null);
+        logger.info("addMenuCategory found {0}"+menuCategory );
+        return new ResponseEntity<>(menuCategory,HttpStatus.OK);
+    }
+
+
+
+    @PutMapping("/update-menu/{menuId}")
+    public ResponseEntity<MenuItem> updateMenu(InputStream incomingImageData, @RequestBody MenuItem updateMenuItem, @PathVariable("menuId")String menuId){
+        MenuItem menuItem = foodOrderingService.updateMenu(updateMenuItem, menuId,incomingImageData);
+        logger.debug("updateMenu  {0}", menuItem);
+        return new ResponseEntity<>(menuItem,HttpStatus.OK);
+    }
+
+
+    @GetMapping("/findCategoryAndShop/{categoryId}")
+    public ResponseEntity<List<MenuItem>> findCategoryById(@PathVariable("categoryId") String categoryId ) throws ShopNotFoundException {
+       List<MenuItem> menuItemList = foodOrderingService.findMenuItemByCategoryId(categoryId);
+       String shopName = "";
+
+       for(MenuItem menuItem : menuItemList){
+           try {
+               shopName = foodOrderingService.findShopById(menuItem.getShopId()).get().getShopName();
+           } catch (ShopNotFoundException e) {
+               throw new ShopNotFoundException(e.getMessage());
+           }
+           menuItem.setShopName(shopName);
+       }
+        logger.info("findCategoryAndShop  {0}", menuItemList);
+        return new ResponseEntity<>(menuItemList, HttpStatus.OK);
+    }
+
+    @GetMapping("/findShop/{shopId}")
+    public ResponseEntity<Shop> findShopById(@PathVariable("shopId") String shopId ) throws ShopNotFoundException {
+        Shop shop = foodOrderingService.findShopById(shopId).get();
+        logger.info("findShopById  {0}" + shop);
+        return new ResponseEntity<>(shop, HttpStatus.OK);
+    }
+
+    @GetMapping("/find/shop/menu/category/{shopId}")
+    public ResponseEntity<List<ShopMenuCategory>> findShopMenuCategory(@PathVariable("shopId") String shopId ) throws ShopNotFoundException {
+        Shop shop = foodOrderingService.findShopById(shopId).get();
+        List<ShopMenuCategory> shopMenuCategories =  findShopMenuCategoryById(shop);
+
+        logger.info("findShopMenuCategory  {0}" + shop);
+        return new ResponseEntity<>(new ArrayList<>(shopMenuCategories), HttpStatus.OK);
+    }
+
+    private List<ShopMenuCategory> findShopMenuCategoryById(Shop shop) {
+        List<ShopMenuCategory> shopMenuCategories = new ArrayList<>();
+
+        for(MenuCategoryID menuCategoryID : shop.getListOfMenuCategoryId()){
+           MenuCategory menuCat =  foodOrderingService.findMenuCategoryById(menuCategoryID.getId());
+           ShopMenuCategory shopMenuCategory = new ShopMenuCategory();
+            shopMenuCategory.setShopName(shop.getShopName());
+            if(menuCat !=null) {
+                shopMenuCategory.setName(menuCat.getName());
+                shopMenuCategory.setDescription(menuCat.getDescription());
+                shopMenuCategory.setIsActive(menuCat.getIsActive());
+            }
+            shopMenuCategory.setId(menuCategoryID.getId());
+            shopMenuCategories.add(shopMenuCategory);
+
+        }
+        return shopMenuCategories;
+    }
+
+
+    @PostMapping("/place-order")
+    public ResponseEntity<PlaceOrder> placeOrder(@RequestBody PlaceOrder placeOrder)  {
+        PlaceOrder newlyplacedOrder = null;
+        placeOrder.setListOfOrdersObj(convertJsonToObject(placeOrder.getListOfOrders().toString()));
+        placeOrder.setListOfOrders(null);
+        try {
+            newlyplacedOrder = foodOrderingService.placeOrder(placeOrder);
+        } catch (FailedToPlaceOrderException e) {
+            logger.info("new place order  {0}" + newlyplacedOrder.getErrorMessage());
+            return new ResponseEntity<>(new PlaceOrder(e.getMessage()),HttpStatus.OK);
+        }
+        logger.info("new place order  {0}" + newlyplacedOrder);
+        return new ResponseEntity<>(newlyplacedOrder,HttpStatus.OK);
+    }
+
+
+    @GetMapping("/findShops/{shopId}")
+    public ResponseEntity<Shop> findShopOrderByShopId(@PathVariable("shopId") String shopId ) throws ShopNotFoundException {
+        Shop shop = foodOrderingService.findShopById(shopId).get();
+        logger.info("findShopById  {0}" + shop);
+        return new ResponseEntity<>(shop, HttpStatus.OK);
+    }
+
+    private List<Order> convertJsonToObject(String jsonData)   {
+        List<Order> orderList;
+        ObjectMapper objectMapper = new ObjectMapper();
+       try {
+         orderList = objectMapper.readValue(jsonData, List.class);
+
+        }catch (JsonProcessingException jpe){
+           orderList = new ArrayList<>();
+       }
+       return orderList;
+    }
+}
