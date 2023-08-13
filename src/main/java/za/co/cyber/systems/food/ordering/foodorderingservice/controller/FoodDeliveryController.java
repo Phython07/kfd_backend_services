@@ -4,7 +4,6 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.NonNull;
-import org.bson.LazyBSONList;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
-import za.co.cyber.systems.food.ordering.foodorderingservice.exception.FailedToPlaceOrderException;
-import za.co.cyber.systems.food.ordering.foodorderingservice.exception.ShopNotFoundException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidatorService;
@@ -23,7 +22,6 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidat
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 @RestController

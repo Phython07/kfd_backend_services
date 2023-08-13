@@ -1,8 +1,7 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
 
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
-import za.co.cyber.systems.food.ordering.foodorderingservice.exception.ShopNotFoundException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
 import java.util.List;

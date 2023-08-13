@@ -4,8 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.stereotype.Repository;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
-import za.co.cyber.systems.food.ordering.foodorderingservice.exception.ShopNotFoundException;
+import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
 import java.util.List;
@@ -109,7 +108,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
-        List<PlaceOrder> p = mongoTemplate.find(query(where("orderNumber").is(orderNumber)),PlaceOrder.class,PLACE_ORDER_COLLECTION);
+ //       List<PlaceOrder> p = mongoTemplate.find(query(where("orderNumber").is(orderNumber)),PlaceOrder.class,PLACE_ORDER_COLLECTION);
         return mongoTemplate.findAndModify(query(where("orderNumber").is(orderNumber)),update("orderStatus",OrderStatus.valueOf(status)),PlaceOrder.class,PLACE_ORDER_COLLECTION);
     }
 
