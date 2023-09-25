@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ShopSignupResponse;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
@@ -71,15 +72,19 @@ public class FoodDeliveryController {
 
 
     @PostMapping(value = "/setup-store", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
-    public ResponseEntity<String> registerStore(@RequestBody@NonNull Shop shop){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+    public ResponseEntity<ShopSignupResponse> registerStore(@RequestBody@NonNull Shop shop){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
 
         Shop newShop = foodOrderingService.saveShop(shop, null);
         logger.info("registerShop  {0}", newShop);
+        String message ="";
+
         if(newShop != null) {
-            return new ResponseEntity<String>("You have signed up successfully!\n" +
-                    "Please check your email to verify your account.", HttpStatus.OK);
+             message = "You have signed up successfully Please check your email to verify your account.";
+
+            return new ResponseEntity<ShopSignupResponse>(new ShopSignupResponse(newShop.getShopName(), newShop.getVerificationCode(),message), HttpStatus.OK);
         }else{
-            return new ResponseEntity<String>("Failed to sign up, please try again!",HttpStatus.OK);
+            message = "Failed to sign up, please try again!";
+            return new ResponseEntity<ShopSignupResponse>(new ShopSignupResponse(shop.getShopName(), "",message),HttpStatus.OK);
         }
     }
 

@@ -141,7 +141,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException {
-        String orderNumber = "ORDER #0" + ORDER_COUNTER++;
+        String orderNumber = "" + ORDER_COUNTER++;
         placeOrder.setOrderNumber(orderNumber);
         placeOrder.setOrderStatus(OrderStatus.NEW);
         placeOrder.setDate(new Date());

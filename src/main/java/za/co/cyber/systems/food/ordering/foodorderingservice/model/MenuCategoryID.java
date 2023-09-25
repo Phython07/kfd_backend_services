@@ -3,13 +3,20 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import org.bson.types.Binary;
 import org.springframework.data.annotation.Id;
 
-public class MenuCategoryID {
+import java.io.Serializable;
+
+public class MenuCategoryID implements Serializable {
 
     private String id;
 
    public MenuCategoryID() {}
 
     public MenuCategoryID(String id, String description, String isActive, Binary image, String shopId) {
+        this.id = id;
+
+
+    }
+    public MenuCategoryID(String id) {
         this.id = id;
 
 
