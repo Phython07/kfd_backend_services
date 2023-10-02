@@ -244,10 +244,15 @@ public class FoodOrderingService implements IFoodOrderingService {
         Shop shop = foodOrderingServiceRepository.findShopByUsername(username);
 
         if(shop != null){
-            response.setAuthenticated(true);
-            response.setShopSession(shop.getId());//TODO shopId as sessionId
-            response.setShopName(shop.getShopName());
-            response.setMessage("You are are loggedIn to your store "+username+" !");
+            if(shop.isActive()){
+                response.setAuthenticated(true);
+                response.setShopSession(shop.getId());//TODO shopId as sessionId
+                response.setShopName(shop.getShopName());
+                response.setMessage("You are are loggedIn to your store "+username+" !");
+            }else {
+                response.setShopName(shop.getShopName());
+                response.setMessage(shop.getShopName()+" is not activated please find email sent and activate first!");
+            }
         }else{
             response.setMessage("Uhh i hope you are not in the wrong store "+username+" !");
         }

@@ -152,18 +152,22 @@ public class FoodDeliveryController {
             placedOrder.setOrderNumber(po.getOrderNumber());
             placedOrder.setOrderStatus(po.getOrderStatus());
             placedOrder.setDate(po.getDate());
-            placedOrder.setMenuCategoryName(getCategoryMenuName(po.getCategoryId()));
 
             for(Order order : po.getListOfOrdersObj()) {
-                placedOrder.setPrice(""+order.getPrice());
-                placedOrder.setQty(""+order.getQuantity());
-                placedOrder.setMenuItemDescription(getMenuItem(order.getMenuItemId()).getDescription());
-                placedOrder.setMenuItemName(getMenuItem(order.getMenuItemId()).getName());
+                Order ord = new Order();
+                ord.setPrice(""+order.getPrice());
+                ord.setQuantity(""+order.getQuantity());
+                ord.setMenuItemDescription(getMenuItem(order.getMenuItemId()).getDescription());
+                ord.setMenuItemName(getMenuItem(order.getMenuItemId()).getName());
+                ord.setMenuCategoryName(getCategoryMenuName(po.getCategoryId()));
 
+                placedOrder.getListOfOrders().add(ord);
             }
 
             list.add(placedOrder);
         }
+
+
         return list;
     }
 
