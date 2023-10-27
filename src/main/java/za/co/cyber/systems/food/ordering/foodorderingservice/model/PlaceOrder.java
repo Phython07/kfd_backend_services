@@ -22,6 +22,12 @@ public class PlaceOrder {
     private Date date;
     private String  errorMessage;
 
+    private String latitude;
+    private String longitude;
+    private String deliveryAddress;
+
+    private boolean isCollectedOrDeliver;
+
 
 
 
@@ -42,6 +48,23 @@ public class PlaceOrder {
         this.shopId = shopId;
         this.userId = userId;
         this.categoryId = categoryId;
+
+    }
+
+    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, Date date, String errorMessage, String latitude, String longitude, String deliveryAddress, boolean isCollectedOrDeliver) {
+        this.orderNumber = orderNumber;
+        this.orderStatus = orderStatus;
+        this.listOfOrders = listOfOrders;
+        this.listOfOrdersObj = listOfOrdersObj;
+        this.shopId = shopId;
+        this.userId = userId;
+        this.categoryId = categoryId;
+        this.date = date;
+        this.errorMessage = errorMessage;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.deliveryAddress = deliveryAddress;
+        this.isCollectedOrDeliver = isCollectedOrDeliver;
 
     }
 
@@ -133,5 +156,35 @@ public class PlaceOrder {
         this.listOfOrdersObj = listOfOrdersObj;
     }
 
+    public String getLatitude() {
+        return latitude;
+    }
 
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
+
+    public String getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
+
+    public String getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public void setDeliveryAddress(String deliveryAddress) {
+        this.deliveryAddress = deliveryAddress;
+    }
+
+    public boolean isCollectedOrDeliver() {
+        return isCollectedOrDeliver;
+    }
+
+    public void setCollectedOrDeliver(boolean collectedOrDeliver) {
+        isCollectedOrDeliver = collectedOrDeliver;
+    }
 }
