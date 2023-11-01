@@ -3,6 +3,8 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
@@ -26,6 +28,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String SUB_MENU_COLLECTION = "submenu";
     private static final String ORDER_COLLECTION = "order";
     private static final String PLACE_ORDER_COLLECTION = "placeorder";
+    private static final String ORDER_MANAGER_COLLECTION = "ordermanager";
 
 
     //private final Clock clock;
@@ -104,6 +107,31 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public long findOrderCountByShopId(String shopId,String orderStatus) {
         return mongoTemplate.count(query(where("shopId").is(shopId).and("orderStatus").is("NEW")), PlaceOrder.class, PLACE_ORDER_COLLECTION);
+    }
+
+    @Override
+    public OrderManager saveOrderManager(OrderManager orderManager) {
+        return mongoTemplate.save(orderManager, ORDER_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public OrderManager updateOrderManager(OrderManager orderManager, String shopId, String currentDate) {
+
+        Update currentCounterUpdate = update("currentCounter", orderManager.getCurrentCounter()).set("currentBalance", orderManager.getCurrentBalance());
+
+        return mongoTemplate.findAndModify(query(where("shopId").is(shopId).and("currentDate").is(currentDate)), currentCounterUpdate,OrderManager.class,ORDER_MANAGER_COLLECTION);
+
+    }
+
+    @Override
+    public OrderManager updateOrderManager(OrderManager orderManager) {
+        return null;
+    }
+
+    @Override
+    public OrderManager findByShopIdAndDate(String shopId, String date) {
+        Query  findByShopIdAndDateQuery = query(where("shopId").is(shopId).and("currentDate").is(date));
+        return mongoTemplate.findOne(findByShopIdAndDateQuery,OrderManager.class,ORDER_MANAGER_COLLECTION);
     }
 
     @Override

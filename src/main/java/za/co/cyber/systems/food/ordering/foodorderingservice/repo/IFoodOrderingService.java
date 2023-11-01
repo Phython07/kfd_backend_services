@@ -41,4 +41,9 @@ public interface IFoodOrderingService {
     public StoreOwnerLoginResponseDto findShopByUsername(String username);
     public MenuItem findMenuItemById(String menuItemId);
     public long findOrderCountByShopId(String shopId,String orderStatus);
+
+    public OrderManager saveOrderManager(OrderManager orderManager);
+    public OrderManager updateOrderManager(OrderManager orderManager);
+
+    public OrderManager findByShopIdAndDate(String shopId, String date);
     }

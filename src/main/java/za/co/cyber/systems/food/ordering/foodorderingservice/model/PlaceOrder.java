@@ -13,20 +13,23 @@ public class PlaceOrder {
     @Id
     private String id;
     private String orderNumber;
+    private String orderNumberRef;
     private OrderStatus orderStatus;
     private ArrayList<String> listOfOrders;
     private List<Order> listOfOrdersObj;
     private String shopId;
     private String userId;
     private String categoryId;
-    private Date date;
+    private String date;
     private String  errorMessage;
 
     private String latitude;
     private String longitude;
     private String deliveryAddress;
 
-    private boolean isCollectedOrDeliver;
+    private String collectOrDeliver;
+
+
 
 
 
@@ -51,7 +54,7 @@ public class PlaceOrder {
 
     }
 
-    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, Date date, String errorMessage, String latitude, String longitude, String deliveryAddress, boolean isCollectedOrDeliver) {
+    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver) {
         this.orderNumber = orderNumber;
         this.orderStatus = orderStatus;
         this.listOfOrders = listOfOrders;
@@ -64,7 +67,7 @@ public class PlaceOrder {
         this.latitude = latitude;
         this.longitude = longitude;
         this.deliveryAddress = deliveryAddress;
-        this.isCollectedOrDeliver = isCollectedOrDeliver;
+        this.collectOrDeliver = collectOrDeliver;
 
     }
 
@@ -132,11 +135,11 @@ public class PlaceOrder {
         this.errorMessage = errorMessage;
     }
 
-    public Date getDate() {
-        return new Date();
+    public String getDate() {
+        return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(String date) {
         this.date = date;
     }
 
@@ -180,11 +183,42 @@ public class PlaceOrder {
         this.deliveryAddress = deliveryAddress;
     }
 
-    public boolean isCollectedOrDeliver() {
-        return isCollectedOrDeliver;
+
+    public String getCollectOrDeliver() {
+        return collectOrDeliver;
     }
 
-    public void setCollectedOrDeliver(boolean collectedOrDeliver) {
-        isCollectedOrDeliver = collectedOrDeliver;
+    public void setCollectOrDeliver(String collectOrDeliver) {
+        this.collectOrDeliver = collectOrDeliver;
     }
+
+    public String getOrderNumberRef() {
+        return orderNumberRef;
+    }
+
+    @Override
+    public String toString() {
+        return "PlaceOrder{" +
+                "id='" + id + '\'' +
+                ", orderNumber='" + orderNumber + '\'' +
+                ", orderNumberRef='" + orderNumberRef + '\'' +
+                ", orderStatus=" + orderStatus +
+                ", listOfOrders=" + listOfOrders +
+                ", listOfOrdersObj=" + listOfOrdersObj +
+                ", shopId='" + shopId + '\'' +
+                ", userId='" + userId + '\'' +
+                ", categoryId='" + categoryId + '\'' +
+                ", date='" + date + '\'' +
+                ", errorMessage='" + errorMessage + '\'' +
+                ", latitude='" + latitude + '\'' +
+                ", longitude='" + longitude + '\'' +
+                ", deliveryAddress='" + deliveryAddress + '\'' +
+                ", collectOrDeliver='" + collectOrDeliver + '\'' +
+                '}';
+    }
+
+    public void setOrderNumberRef(String orderNumberRef) {
+        this.orderNumberRef = orderNumberRef;
+    }
+
 }

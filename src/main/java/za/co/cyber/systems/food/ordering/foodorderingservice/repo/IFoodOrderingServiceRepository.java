@@ -52,4 +52,16 @@ public interface IFoodOrderingServiceRepository{
 
     public long findOrderCountByShopId(String shopId,String orderStatus);
 
-    }
+    public OrderManager saveOrderManager(OrderManager orderManager);
+    OrderManager updateOrderManager(OrderManager orderManager, String shopId, String date);
+    OrderManager updateOrderManager(OrderManager orderManager);
+    public OrderManager findByShopIdAndDate(String shopId, String date);
+
+
+
+
+
+
+
+
+}

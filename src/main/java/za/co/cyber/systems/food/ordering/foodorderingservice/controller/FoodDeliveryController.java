@@ -336,8 +336,11 @@ public class FoodDeliveryController {
         PlaceOrder newlyplacedOrder = null;
         placeOrder.setListOfOrdersObj(convertJsonToObject(placeOrder.getListOfOrders().toString()));
         placeOrder.setListOfOrders(null);
+        logger.info("**** new place order  {0}" + placeOrder);
+
         try {
             newlyplacedOrder = foodOrderingService.placeOrder(placeOrder);
+            logger.info("**** new place order  {0}" + newlyplacedOrder);
         } catch (FailedToPlaceOrderException e) {
             logger.info("new place order  {0}" + newlyplacedOrder.getErrorMessage());
             return new ResponseEntity<>(new PlaceOrder(e.getMessage()),HttpStatus.OK);

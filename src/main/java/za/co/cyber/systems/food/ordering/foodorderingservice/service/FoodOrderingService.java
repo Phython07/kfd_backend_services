@@ -2,8 +2,11 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.service;
 
 import org.bson.BsonBinarySubType;
 import org.bson.types.Binary;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import za.co.cyber.systems.food.ordering.foodorderingservice.controller.FoodDeliveryController;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
@@ -17,13 +20,16 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.util.*;
+
+import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.*;
 
 
 @Service
 public class FoodOrderingService implements IFoodOrderingService {
+    private Logger logger = LoggerFactory.getLogger(FoodOrderingService.class);
 
-    private static int ORDER_COUNTER =0;
     private final FoodOrderingServiceRepository foodOrderingServiceRepository;
 
     @Autowired
@@ -141,10 +147,58 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException {
-        String orderNumber = "" + ORDER_COUNTER++;
+        String orderNumber = null;
+        String orderNumberRef = null;
+        String currentDateTime = getCurrentDateTimeFormatter();
+        logger.info("**** currentDateTime *****"+currentDateTime);
+        placeOrder.setDate(currentDateTime);
+
+        currentDateTime = getCurrentDateFormatter(currentDateTime);
+
+        logger.info("**** currentDate  *****"+currentDateTime);
+
+        logger.info("**** getLastThreeCharacters  *****"+getLastThreeCharacters("6542bddc6b6ba7707a480b62"));
+
+        orderNumberRef = currentDateTime ;
+
+        OrderManager orderManager = findOrderManagerByShopIdAndDate(placeOrder.getShopId(), currentDateTime);
+        int currentCounter = -1;
+
+        if(orderManager != null){
+            //updates the existing record on mongo
+
+            currentCounter = orderManager.getCurrentCounter() + ONE;
+            //    -00 2
+            orderNumberRef =  getLastThreeCharacters(placeOrder.getShopId()) + currentDateTime +"-"+ LEADING_ZEROS + currentCounter;
+            orderNumber = LEADING_ZEROS + currentCounter;
+
+            orderManager.setShopId(placeOrder.getShopId());
+            orderManager.setCurrentCounter(currentCounter);
+            orderManager.setCurrentDate(currentDateTime);
+            orderManager.setCurrentBalance(new BigDecimal(100.00));//TODO order total must be set here
+
+           orderManager = foodOrderingServiceRepository.updateOrderManager(orderManager, placeOrder.getShopId(), currentDateTime);
+            logger.info("**** Updating Order Manager Success *****"+orderManager.toString());
+
+        }else{
+
+            orderNumberRef =  getLastThreeCharacters(placeOrder.getShopId()) + currentDateTime +"-"+ LEADING_ZEROS + currentCounter;
+            orderNumber = LEADING_ZEROS + currentCounter;
+
+            //creates the 1st record on mongo
+            orderManager = new OrderManager();
+            orderManager.setShopId(placeOrder.getShopId());
+            orderManager.setCurrentCounter(ONE);
+            orderManager.setCurrentDate(currentDateTime);
+            orderManager.setCurrentBalance(new BigDecimal(10.00));
+
+            foodOrderingServiceRepository.saveOrderManager(orderManager);
+            logger.info("**** saveOrderManager Success  *****" );
+        }
+
+        placeOrder.setOrderNumberRef(orderNumberRef);
         placeOrder.setOrderNumber(orderNumber);
         placeOrder.setOrderStatus(OrderStatus.NEW);
-        placeOrder.setDate(new Date());
 
         try {
             foodOrderingServiceRepository.findShopById(placeOrder.getShopId()).orElseThrow();
@@ -220,6 +274,25 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public long findOrderCountByShopId(String shopId,String orderStatus) {
         return foodOrderingServiceRepository.findOrderCountByShopId(shopId,orderStatus);
+    }
+
+    @Override
+    public OrderManager saveOrderManager(OrderManager orderManager) {
+        return foodOrderingServiceRepository.saveOrderManager(orderManager);
+    }
+
+    @Override
+    public OrderManager updateOrderManager(OrderManager orderManager) {
+        return foodOrderingServiceRepository.updateOrderManager(orderManager);
+    }
+
+    @Override
+    public OrderManager findByShopIdAndDate(String shopId, String date) {
+        return foodOrderingServiceRepository.findByShopIdAndDate(shopId, date);
+    }
+
+    private OrderManager findOrderManagerByShopIdAndDate(String shopId, String date){
+        return findByShopIdAndDate(shopId,date);
     }
 
     @Override

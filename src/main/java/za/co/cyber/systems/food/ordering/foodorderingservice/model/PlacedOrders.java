@@ -15,11 +15,11 @@ public class PlacedOrders {
     private OrderStatus orderStatus;
      private List<Order> listOfOrders;
 
-    private Date date;
+    private String date;
 
     public PlacedOrders(){}
 
-    public PlacedOrders(String orderNumber, OrderStatus orderStatus, List<Order> listOfOrders, Date date) {
+    public PlacedOrders(String orderNumber, OrderStatus orderStatus, List<Order> listOfOrders, String date) {
         this.orderNumber = orderNumber;
         this.orderStatus = orderStatus;
         this.listOfOrders = listOfOrders;
@@ -62,11 +62,11 @@ public class PlacedOrders {
     }
 
 
-    public Date getDate() {
+    public String getDate() {
         return date;
     }
 
-    public void setDate(Date date) {
+    public void setDate(String date) {
         this.date = date;
     }
 
