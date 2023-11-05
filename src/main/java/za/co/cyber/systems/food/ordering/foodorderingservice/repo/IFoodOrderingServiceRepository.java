@@ -58,6 +58,31 @@ public interface IFoodOrderingServiceRepository{
     public OrderManager findByShopIdAndDate(String shopId, String date);
 
 
+    public Account updateAccount(Account account);
+
+    public Account createAccount(Account account);
+
+    List<Account> findAllAccounts();
+
+    Account findAccountByUserType(String userType);
+
+    Account findAccountByUserId(String userId);
+    Account findAccountById(String id);
+    Account findAccountByAccountNumber(String accountNumber);
+
+
+    public Customer updateCustomer(Customer customer);
+
+    public Customer createCustomer(Customer customer);
+
+    List<Customer> findAllCustomers();
+
+    Customer findCustomerByFirstLastName(String firstName,String lastName);
+
+    Customer findCustomerById(String id);
+    Customer findCustomerByIdNumber(String idNumber);
+
+
 
 
 

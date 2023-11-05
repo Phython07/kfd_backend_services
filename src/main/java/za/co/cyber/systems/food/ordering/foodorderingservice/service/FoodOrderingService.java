@@ -15,12 +15,14 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.login.FoodEncrypter
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.repo.FoodOrderingServiceRepository;
 import za.co.cyber.systems.food.ordering.foodorderingservice.repo.IFoodOrderingService;
+import za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.rmi.server.UID;
 import java.util.*;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.*;
@@ -49,7 +51,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         if(shop != null){
             //shop.setImage(new Binary(BsonBinarySubType.BINARY, getImage(incomingImageData)));
 
-            return null;//foodOrderingServiceRepository.updateShop(shop,shopId);
+            return foodOrderingServiceRepository.updateShop(shop,shopId);
         }
         return null;
     }
@@ -94,10 +96,34 @@ public class FoodOrderingService implements IFoodOrderingService {
             storeOwner.setEmail(shop.getOwnerEmail());
             saveStoreOwner(storeOwner);
             shop.setStoreOwner(storeOwner);
+            shop.setAccountId(null);
 
-            return foodOrderingServiceRepository.saveShop(shop);
+            Shop newShop = foodOrderingServiceRepository.saveShop(shop);
+
+            Account account = createAccount(buildAccount(true, newShop.getId()));
+
+            newShop.setAccountId(account.getId());
+
+            updateShop(newShop, shop.getId(), null);
+
+
+            return newShop;
         }
         return null;
+    }
+
+
+    private Account buildAccount(boolean isWithdrawable, String shopId){
+
+        Account account = new Account();
+        account.setAccNumber(UUID.randomUUID().toString());
+        account.setBalance(String.valueOf(new BigDecimal(0.00)));
+        account.setWithdrawable(isWithdrawable);
+        account.setDateCreated(ConstantUtil.getCurrentDateTimeFormatter());
+        account.setDateExpired(null);
+        account.setUserId(shopId);
+        account.setUserType(UserType.PARTNER.name());
+        return account;
     }
 
 
@@ -289,6 +315,46 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public OrderManager findByShopIdAndDate(String shopId, String date) {
         return foodOrderingServiceRepository.findByShopIdAndDate(shopId, date);
+    }
+
+    @Override
+    public Account updateAccount(Account account) {
+        return foodOrderingServiceRepository.updateAccount(account);
+    }
+
+    @Override
+    public Account createAccount(Account account) {
+        Account existingAccount = foodOrderingServiceRepository.findAccountByAccountNumber(account.getAccNumber());
+        //if no account is found we create account
+        if(existingAccount == null) {
+            return foodOrderingServiceRepository.createAccount(account);
+        }
+        return null;
+    }
+
+    @Override
+    public List<Account> findAllAccounts() {
+        return foodOrderingServiceRepository.findAllAccounts();
+    }
+
+    @Override
+    public Account findAccountByUserType(String userType) {
+        return foodOrderingServiceRepository.findAccountByUserType(userType);
+    }
+
+    @Override
+    public Account findAccountByUserId(String userId) {
+        return foodOrderingServiceRepository.findAccountByUserId(userId);
+    }
+
+    @Override
+    public Account findAccountById(String id) {
+        return foodOrderingServiceRepository.findAccountById(id);
+    }
+
+    @Override
+    public Account findAccountByAccountNumber(String accountNumber) {
+        return foodOrderingServiceRepository.findAccountByAccountNumber(accountNumber);
     }
 
     private OrderManager findOrderManagerByShopIdAndDate(String shopId, String date){

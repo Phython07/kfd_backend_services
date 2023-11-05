@@ -29,6 +29,8 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String ORDER_COLLECTION = "order";
     private static final String PLACE_ORDER_COLLECTION = "placeorder";
     private static final String ORDER_MANAGER_COLLECTION = "ordermanager";
+    private static final String ACCOUNT_COLLECTION = "account";
+    private static final String CUSTOMER_COLLECTION = "customer";
 
 
     //private final Clock clock;
@@ -125,13 +127,89 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public OrderManager updateOrderManager(OrderManager orderManager) {
-        return null;
+        Update currentCounterUpdate = update("currentCounter", orderManager.getCurrentCounter()).set("currentBalance", orderManager.getCurrentBalance());
+
+        return mongoTemplate.findAndModify(query(where("shopId").is("").and("currentDate").is("currentDate")), currentCounterUpdate,OrderManager.class,ORDER_MANAGER_COLLECTION);
     }
 
     @Override
     public OrderManager findByShopIdAndDate(String shopId, String date) {
         Query  findByShopIdAndDateQuery = query(where("shopId").is(shopId).and("currentDate").is(date));
         return mongoTemplate.findOne(findByShopIdAndDateQuery,OrderManager.class,ORDER_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public Account updateAccount(Account account) {
+        Update currentCounterUpdate = update("currentCounter", account).set("currentBalance", account);
+
+        return null; //mongoTemplate.findAndModify(query(where("shopId").is(shopId).and("currentDate").is(currentDate)), currentCounterUpdate,OrderManager.class,ORDER_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public Account createAccount(Account account) {
+        return mongoTemplate.save(account,ACCOUNT_COLLECTION);
+    }
+
+    @Override
+    public List<Account> findAllAccounts() {
+        return mongoTemplate.findAll(Account.class, ACCOUNT_COLLECTION);
+    }
+
+    @Override
+    public Account findAccountByUserType(String userType) {
+        Query query = query(where("userType").is(userType));
+        return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public Account findAccountByUserId(String userId) {
+        Query query = query(where("userId").is(userId));
+        return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public Account findAccountById(String id) {
+        Query query = query(where("id").is(id));
+        return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public Account findAccountByAccountNumber(String accountNumber) {
+        Query query = query(where("accNumber").is(accountNumber));
+        return mongoTemplate.findOne(query, Account.class,CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public Customer updateCustomer(Customer customer) {
+        return null;
+    }
+
+    @Override
+    public Customer createCustomer(Customer customer) {
+        return mongoTemplate.save(customer,CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public List<Customer> findAllCustomers() {
+        return mongoTemplate.findAll(Customer.class,CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public Customer findCustomerByFirstLastName(String firstname,String lastName) {
+        Query query = query(where("firstname").is(firstname).and("lastname").is(lastName));
+
+        return mongoTemplate.findOne(query,Customer.class,CUSTOMER_COLLECTION);    }
+
+    @Override
+    public Customer findCustomerById(String id) {
+        Query query = query(where("id").is(id));
+        return mongoTemplate.findOne(query,Customer.class,CUSTOMER_COLLECTION);    }
+
+    @Override
+    public Customer findCustomerByIdNumber(String idNumber) {
+        Query query = query(where("customerId").is(idNumber));
+
+        return mongoTemplate.findOne(query,Customer.class,CUSTOMER_COLLECTION);
     }
 
     @Override
@@ -235,12 +313,21 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
    // @Override
     public Shop updateShop(Shop updatedShop,String shopId) {
-        Shop shop = mongoTemplate.findOne(query(where("id").is(shopId)), Shop.class, SHOP_COLLECTION);
+        Query query = query(where("id").is(shopId));
 
-        return mongoTemplate.save(shop, SHOP_COLLECTION);
+        Update accountIdUpdate = update("accountId",updatedShop.getAccountId());
+
+        Shop shop = mongoTemplate.findAndModify(query,accountIdUpdate,Shop.class,SHOP_COLLECTION);
+
+        return shop;
     }
 
- /*   @Override
+ /*
+    Update currentCounterUpdate = update("currentCounter", orderManager.getCurrentCounter()).set("currentBalance", orderManager.getCurrentBalance());
+
+        return mongoTemplate.findAndModify(query(where("shopId").is("").and("currentDate").is("currentDate")), currentCounterUpdate,OrderManager.class,ORDER_MANAGER_COLLECTION);
+
+   @Override
     public SubMenu updateSubMenu(SubMenu updateSubMenu,String id){
         SubMenu subMenu = mongoTemplate.findOne(query(where("id").is(id)), SubMenu.class, SUB_MENU_COLLECTION);
 

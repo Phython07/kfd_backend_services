@@ -46,6 +46,8 @@ public static final String LEADING_ZEROS = "100";
        return dataStr.substring(18);
     }
 
+
+
 /*    public static final String getCurrentDate(String dFormat, String dateToFormat){
         SimpleDateFormat dateFormat = new SimpleDateFormat(dFormat);
         Calendar calendar = Calendar.getInstance();

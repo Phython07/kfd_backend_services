@@ -30,6 +30,7 @@ public class Shop {
     private boolean isActive;
     private String verificationCode;
     private String passCode;
+    private String accountId;
     private StoreOwner storeOwner;
     private List<MenuCategoryID> listOfMenuCategoryId;
 

@@ -46,4 +46,19 @@ public interface IFoodOrderingService {
     public OrderManager updateOrderManager(OrderManager orderManager);
 
     public OrderManager findByShopIdAndDate(String shopId, String date);
-    }
+
+
+
+    public Account updateAccount(Account account);
+
+    public Account createAccount(Account account);
+
+    List<Account> findAllAccounts();
+
+    Account findAccountByUserType(String userType);
+
+    Account findAccountByUserId(String userId);
+    Account findAccountById(String id);
+    Account findAccountByAccountNumber(String accountNumber);
+
+}
