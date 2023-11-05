@@ -2,12 +2,16 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.util;
 
 import lombok.NonNull;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 public class ConstantUtil {
 
@@ -46,6 +50,23 @@ public static final String LEADING_ZEROS = "100";
        return dataStr.substring(18);
     }
 
+
+    public static final String SIX_DECIMAL_FORMAT = "%.6f";
+
+
+
+    public static String formatCashAmount(BigDecimal amount){
+        DecimalFormatSymbols decimalFormatSymbols = new DecimalFormatSymbols();
+        decimalFormatSymbols.setDecimalSeparator('.');
+        decimalFormatSymbols.setGroupingSeparator(' ');
+        String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format(amount);
+        return  strWalletBal;
+    }
+
+
+    public String coordinateFormatter(double coordinate){
+        return String.format(Locale.ROOT, SIX_DECIMAL_FORMAT, coordinate);
+    }
 
 
 /*    public static final String getCurrentDate(String dFormat, String dateToFormat){

@@ -117,7 +117,8 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         Account account = new Account();
         account.setAccNumber(UUID.randomUUID().toString());
-        account.setBalance(String.valueOf(new BigDecimal(0.00)));
+
+        account.setBalance(formatCashAmount(new BigDecimal(0.00)));
         account.setWithdrawable(isWithdrawable);
         account.setDateCreated(ConstantUtil.getCurrentDateTimeFormatter());
         account.setDateExpired(null);
