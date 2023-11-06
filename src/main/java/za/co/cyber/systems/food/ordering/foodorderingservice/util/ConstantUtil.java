@@ -62,6 +62,13 @@ public static final String LEADING_ZEROS = "100";
         String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format(amount);
         return  strWalletBal;
     }
+    public static BigDecimal formatCashAmount(String amount){
+        DecimalFormatSymbols decimalFormatSymbols = new DecimalFormatSymbols();
+        decimalFormatSymbols.setDecimalSeparator('.');
+        decimalFormatSymbols.setGroupingSeparator(' ');
+        String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format(amount);
+        return new BigDecimal(strWalletBal);
+    }
 
 
     public String coordinateFormatter(double coordinate){

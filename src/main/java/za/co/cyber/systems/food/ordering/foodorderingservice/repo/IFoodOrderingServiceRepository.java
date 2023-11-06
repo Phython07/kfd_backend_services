@@ -95,5 +95,18 @@ public interface IFoodOrderingServiceRepository{
     Courier findCourierByIdNumber(String idNumber);
 
 
+    public AppManager createAppManager(AppManager appManager);
 
-}
+    public AppManager updateAppManager(AppManager appManager,String id);
+
+    List<AppManager> findAllAppManagers();
+
+    AppManager findAppManagerByAccountId(String accountId);
+
+    AppManager findAppManagerById(String id);
+    AppManager findAppManagerByIdNumber(String idNumber);
+    String findAppManagerBalance(String appManagerId);
+
+    public List<Account> findAllAccountByUserType(String userType);
+
+    }

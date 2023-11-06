@@ -32,6 +32,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String ACCOUNT_COLLECTION = "account";
     private static final String CUSTOMER_COLLECTION = "customer";
     private static final String COURIER_COLLECTION = "courier";
+    private static final String APP_MANAGER_COLLECTION = "appmanager";
 
 
     //private final Clock clock;
@@ -163,6 +164,12 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
+    public List<Account> findAllAccountByUserType(String userType) {
+        Query query = query(where("userType").is(userType));
+        return mongoTemplate.find(query,Account.class,CUSTOMER_COLLECTION);
+    }
+
+    @Override
     public Account findAccountByUserId(String userId) {
         Query query = query(where("userId").is(userId));
         return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
@@ -227,6 +234,60 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public Courier findCourierByIdNumber(String idNumber) {
         Query query = query(where("courierId").is(idNumber));
         return mongoTemplate.findOne(query, Courier.class,COURIER_COLLECTION);
+    }
+
+    @Override
+    public AppManager createAppManager(AppManager appManager) {
+        return mongoTemplate.save(appManager,APP_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public AppManager updateAppManager(AppManager appManager,String id) {
+        Query query = query(where("id").is(id));
+
+        Update accountIdUpdate = update("accountId",appManager.getAccountId()).set("dateModified",appManager.getDateModified());
+
+        AppManager updatedAppManager = mongoTemplate.findAndModify(query,accountIdUpdate,AppManager.class,APP_MANAGER_COLLECTION);
+
+        return updatedAppManager;
+    }
+
+    @Override
+    public List<AppManager> findAllAppManagers() {
+        return mongoTemplate.findAll(AppManager.class,APP_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public AppManager findAppManagerByAccountId(String accountId) {
+        Query query = query(where("accountId").is(accountId));
+        return mongoTemplate.findOne(query, AppManager.class,APP_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public AppManager findAppManagerById(String id) {
+        Query query = query(where("id").is(id));
+        return mongoTemplate.findOne(query, AppManager.class,APP_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public AppManager findAppManagerByIdNumber(String managerId) {
+        Query query = query(where("managerId").is(managerId));
+        return mongoTemplate.findOne(query, AppManager.class,APP_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public String findAppManagerBalance(String appManagerId) {
+        Query query = query(where("managerId").is(appManagerId));
+        AppManager appManager = mongoTemplate.findOne(query, AppManager.class,APP_MANAGER_COLLECTION);
+        if(appManager != null) {
+            String accountId = appManager.getAccountId();
+            Account account = findAccountById(accountId);
+
+            if(account != null){
+                return account.getBalance();
+            }
+        }
+        return "-1";
     }
 
     @Override

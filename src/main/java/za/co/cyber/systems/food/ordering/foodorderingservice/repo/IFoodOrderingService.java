@@ -6,6 +6,7 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotF
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,4 +83,21 @@ public interface IFoodOrderingService {
     Courier findCourierById(String id);
     Courier findCourierByIdNumber(String idNumber);
 
-    }
+
+    /////
+
+    public AppManager updateAppManager(AppManager appManager,String id);
+    public AppManager createAppManager(AppManager appManager, InputStream inputStream);
+
+    List<AppManager> findAllAppManagers();
+
+    AppManager findAppManagerByAccountId(String accountId);
+
+    AppManager findAppManagerById(String id);
+    AppManager findAppManagerByIdNumber(String idNumber);
+    BigDecimal findAppManagerBalance(String appManagerId);
+
+    public List<Account> findAllAccountByUserType(String userType);
+
+
+}

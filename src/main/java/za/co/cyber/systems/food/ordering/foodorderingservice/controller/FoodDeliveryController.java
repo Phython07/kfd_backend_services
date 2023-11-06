@@ -21,6 +21,7 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotF
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidatorService;
+import za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -40,6 +41,8 @@ public class FoodDeliveryController {
     @Autowired
     public FoodDeliveryController(FoodOrderingService foodOrderingService) {
         this.foodOrderingService = foodOrderingService;
+        logger.info("*** FoodDeliveryController  Init ***");
+        initAppManagerAccount();
     }
 
     private static void openReadWriteToAFile(String message) {
@@ -72,6 +75,42 @@ public class FoodDeliveryController {
         }catch (Exception e){}
     }
 
+    private void initAppManagerAccount(){
+        /*   firstname;
+       lastname;
+      email;
+      phone;
+      dateCreated;
+      dateModified;
+      dateExpired;
+      secret;
+      isActive;
+      ownerAddress;
+     ownerIdType;
+     lat;
+     lon;
+     coordinatesAddress;
+    private StoreOwner storeOwner;*/
+      AppManager createAppManager = AppManager.builder()
+              .firstname("Cyber")
+              .lastname("Systems")
+              .email("rotshi.ludzulu@gmail.com")
+              .phone("0763658367")
+              .secret("**********")
+              .isActive(true)
+              .ownerAddress("CyberSystems Pty")
+              .dateCreated(ConstantUtil.getCurrentDateTimeFormatter())
+              .dateExpired(null)
+              .dateModified(ConstantUtil.getCurrentDateTimeFormatter())
+        .build();
+      AppManager appManager = foodOrderingService.createAppManager(createAppManager,null);
+      if(appManager != null){
+          logger.info("*** App Manager setup successfully! ***");
+      }else{
+          logger.error("*** Failed to initAppManagerAccount  Init ***");
+
+      }
+    }
 
     @PostMapping(value = "/setup-store", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
     public ResponseEntity<ShopSignupResponse> registerStore(@RequestBody@NonNull Shop shop){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
@@ -177,6 +216,20 @@ public class FoodDeliveryController {
         List<PlaceOrder> orderList = foodOrderingService.findAllOrdersByStatus(orderStatus);
         logger.info("findAllPlacedOrdersByStatus found {0}",orderList.size());
         return new ResponseEntity<>(orderList, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-accounts")
+    public ResponseEntity<List<Account>> findAllAccounts(){
+        List<Account> accountList = foodOrderingService.findAllAccounts();
+        logger.info("findAllAccounts found {0}",accountList.size());
+        return new ResponseEntity<>(accountList, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-accounts/{userType}")
+    public ResponseEntity<List<Account>> findAllAccountsByStatus(@PathVariable("userType") String userType){
+        List<Account> accountList = foodOrderingService.findAllAccountByUserType(userType);
+        logger.info("findAllAccountsByStatus found {0}",accountList.size());
+        return new ResponseEntity<>(accountList, HttpStatus.OK);
     }
 
     @GetMapping("/view/placed/order/{shopId}/{status}")

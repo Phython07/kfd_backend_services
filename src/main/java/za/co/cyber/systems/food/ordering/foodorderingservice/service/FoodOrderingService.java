@@ -361,6 +361,11 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
+    public List<Account> findAllAccountByUserType(String userType) {
+        return foodOrderingServiceRepository.findAllAccountByUserType(userType);
+    }
+
+    @Override
     public Account findAccountByUserId(String userId) {
         return foodOrderingServiceRepository.findAccountByUserId(userId);
     }
@@ -459,6 +464,76 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public Courier findCourierByIdNumber(String idNumber) {
         return foodOrderingServiceRepository.findCourierByIdNumber(idNumber);
+    }
+
+    @Override
+    public AppManager updateAppManager(AppManager appManager,String id) {
+        return foodOrderingServiceRepository.updateAppManager(appManager,id);
+    }
+
+    @Override
+    public AppManager createAppManager(AppManager appManager,InputStream inputStream) {
+        AppManager existingCourier = foodOrderingServiceRepository.findAppManagerByIdNumber(appManager.getManagerId());
+        if(existingCourier == null) {
+            String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(appManager.getSecret());
+            appManager.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
+            appManager.setActive(false);
+            StoreOwner storeOwner = StoreOwner.builder().encodedStoreKey(encryptedStoreKey).email(appManager.getEmail()).build();
+
+            saveStoreOwner(storeOwner);
+            appManager.setStoreOwner(storeOwner);
+            appManager.setAccountId(null);
+
+            AppManager newAppManager= foodOrderingServiceRepository.createAppManager(appManager);
+
+            Account account = createAccount(buildAccount(true, newAppManager.getId(), UserType.OWNER_APP_MANAGER ));
+            appManager.setAccountId(account.getId());
+
+            //update db
+            updateAppManager(appManager, appManager.getId(), null);
+
+
+            return newAppManager;
+        }
+        return null;
+    }
+
+    public AppManager updateAppManager(AppManager  appManager, String id, InputStream incomingImageData) {
+        if (appManager != null) {
+            //shop.setImage(new Binary(BsonBinarySubType.BINARY, getImage(incomingImageData)));
+
+            return foodOrderingServiceRepository.updateAppManager(appManager, id);
+        }
+        return null;
+
+    }
+    @Override
+    public List<AppManager> findAllAppManagers() {
+        return foodOrderingServiceRepository.findAllAppManagers();
+    }
+
+    @Override
+    public AppManager findAppManagerByAccountId(String accountId) {
+        return foodOrderingServiceRepository.findAppManagerByAccountId(accountId);
+    }
+
+    @Override
+    public AppManager findAppManagerById(String id) {
+        return foodOrderingServiceRepository.findAppManagerById(id);
+    }
+
+    @Override
+    public AppManager findAppManagerByIdNumber(String idNumber) {
+        return foodOrderingServiceRepository.findAppManagerByIdNumber(idNumber);
+    }
+
+    @Override
+    public BigDecimal findAppManagerBalance(String appManagerId) {
+        String balanceStr = foodOrderingServiceRepository.findAppManagerBalance(appManagerId);
+        if(balanceStr!=null){
+            return formatCashAmount(balanceStr);
+        }
+        return formatCashAmount("0.00");
     }
 
     @Override
