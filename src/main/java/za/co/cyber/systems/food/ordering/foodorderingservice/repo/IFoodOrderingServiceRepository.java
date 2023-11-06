@@ -4,6 +4,7 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,7 +72,7 @@ public interface IFoodOrderingServiceRepository{
     Account findAccountByAccountNumber(String accountNumber);
 
 
-    public Customer updateCustomer(Customer customer);
+    public Customer updateCustomer(Customer customer, String id);
 
     public Customer createCustomer(Customer customer);
 
@@ -82,10 +83,16 @@ public interface IFoodOrderingServiceRepository{
     Customer findCustomerById(String id);
     Customer findCustomerByIdNumber(String idNumber);
 
+    public Courier updateCourier(Courier courier, String id);
 
+    public Courier createCourier(Courier courier);
 
+    List<Courier> findAllCouriers();
 
+    Courier findCourierByFirstLastName(String firstName,String lastName);
 
+    Courier findCourierById(String id);
+    Courier findCourierByIdNumber(String idNumber);
 
 
 

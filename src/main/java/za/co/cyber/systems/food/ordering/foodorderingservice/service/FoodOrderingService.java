@@ -56,6 +56,22 @@ public class FoodOrderingService implements IFoodOrderingService {
         return null;
     }
 
+    public Customer updateCustomer(Customer customer, String shopId, InputStream incomingImageData) {
+        if(customer != null){
+            //shop.setImage(new Binary(BsonBinarySubType.BINARY, getImage(incomingImageData)));
+
+            return foodOrderingServiceRepository.updateCustomer(customer,shopId);
+        }
+        return null;
+    }
+    public Courier updateCourier(Courier  courier, String id, InputStream incomingImageData) {
+        if(courier != null){
+            //shop.setImage(new Binary(BsonBinarySubType.BINARY, getImage(incomingImageData)));
+
+            return foodOrderingServiceRepository.updateCourier(courier,id);
+        }
+        return null;
+    }
 
     @Override
     public MenuItem saveMenu(MenuItem menuItem, InputStream inputStream)  {
@@ -100,7 +116,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
             Shop newShop = foodOrderingServiceRepository.saveShop(shop);
 
-            Account account = createAccount(buildAccount(true, newShop.getId()));
+            Account account = createAccount(buildAccount(true, newShop.getId(),UserType.PARTNER ));
 
             newShop.setAccountId(account.getId());
 
@@ -113,7 +129,7 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
 
-    private Account buildAccount(boolean isWithdrawable, String shopId){
+    private Account buildAccount(boolean isWithdrawable, String shopId,UserType userType){
 
         Account account = new Account();
         account.setAccNumber(UUID.randomUUID().toString());
@@ -123,7 +139,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         account.setDateCreated(ConstantUtil.getCurrentDateTimeFormatter());
         account.setDateExpired(null);
         account.setUserId(shopId);
-        account.setUserType(UserType.PARTNER.name());
+        account.setUserType(userType.name());
         return account;
     }
 
@@ -320,6 +336,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public Account updateAccount(Account account) {
+
         return foodOrderingServiceRepository.updateAccount(account);
     }
 
@@ -356,6 +373,112 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public Account findAccountByAccountNumber(String accountNumber) {
         return foodOrderingServiceRepository.findAccountByAccountNumber(accountNumber);
+    }
+
+    @Override
+    public Customer updateCustomer(Customer customer) {
+        return foodOrderingServiceRepository.updateCustomer(customer,null);
+    }
+
+    @Override
+    public Customer createCustomer(Customer customer, InputStream inputStream) {
+        Customer existingCustomer = foodOrderingServiceRepository.findCustomerByIdNumber(customer.getCustomerId());
+        if(existingCustomer == null) {
+            String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(customer.getSecret());
+            customer.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
+            customer.setActive(false);
+            customer.setVerificationCode(generateVerificationCode("#"+customer.getFirstname() + customer.getCustomerId()));
+            StoreOwner storeOwner = StoreOwner.builder().encodedStoreKey(encryptedStoreKey).email(customer.getEmail()).build();
+
+            saveStoreOwner(storeOwner);
+            customer.setStoreOwner(storeOwner);
+            customer.setAccountId(null);
+
+            Customer newCustomer = foodOrderingServiceRepository.createCustomer(customer);
+
+            Account account = createAccount(buildAccount(false, newCustomer.getId(), UserType.CUSTOMER ));
+            customer.setAccountId(account.getId());
+
+            //update db
+            updateCustomer(customer, customer.getId(), null);
+
+
+            return newCustomer;
+        }
+        return null;
+    }
+
+    @Override
+    public Courier createCourier(Courier courier, InputStream inputStream) {
+        Courier existingCourier = foodOrderingServiceRepository.findCourierByIdNumber(courier.getCourierId());
+        if(existingCourier == null) {
+            String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(courier.getSecret());
+            courier.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
+            courier.setActive(false);
+            courier.setVerificationCode(generateVerificationCode("#"+courier.getFirstname() + courier.getCourierId()));
+            StoreOwner storeOwner = StoreOwner.builder().encodedStoreKey(encryptedStoreKey).email(courier.getEmail()).build();
+
+            saveStoreOwner(storeOwner);
+            courier.setStoreOwner(storeOwner);
+            courier.setAccountId(null);
+
+            Courier newCourier= foodOrderingServiceRepository.createCourier(courier);
+
+            Account account = createAccount(buildAccount(false, newCourier.getId(), UserType.CUSTOMER ));
+            courier.setAccountId(account.getId());
+
+            //update db
+            updateCourier(courier, courier.getId(), null);
+
+
+            return newCourier;
+        }
+        return null;
+    }
+
+    @Override
+    public Courier updateCourier(Courier courier) {
+        return foodOrderingServiceRepository.updateCourier(courier,null);
+    }
+
+    @Override
+    public List<Courier> findAllCouriers() {
+        return foodOrderingServiceRepository.findAllCouriers();
+    }
+
+    @Override
+    public Courier findCourierByFirstLastName(String firstName, String lastName) {
+        return foodOrderingServiceRepository.findCourierByFirstLastName(firstName, lastName);
+    }
+
+    @Override
+    public Courier findCourierById(String id) {
+        return foodOrderingServiceRepository.findCourierById(id);
+    }
+
+    @Override
+    public Courier findCourierByIdNumber(String idNumber) {
+        return foodOrderingServiceRepository.findCourierByIdNumber(idNumber);
+    }
+
+    @Override
+    public List<Customer> findAllCustomers() {
+        return foodOrderingServiceRepository.findAllCustomers();
+    }
+
+    @Override
+    public Customer findCustomerByFirstLastName(String firstName, String lastName) {
+        return foodOrderingServiceRepository.findCustomerByFirstLastName(firstName, lastName);
+    }
+
+    @Override
+    public Customer findCustomerById(String id) {
+        return foodOrderingServiceRepository.findCustomerById(id);
+    }
+
+    @Override
+    public Customer findCustomerByIdNumber(String idNumber) {
+        return findCustomerByIdNumber(idNumber);
     }
 
     private OrderManager findOrderManagerByShopIdAndDate(String shopId, String date){

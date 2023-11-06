@@ -13,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.CourierSignupResponse;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.CustomerSignupResponse;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ShopSignupResponse;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
@@ -88,6 +90,39 @@ public class FoodDeliveryController {
         }
     }
 
+    @PostMapping(value = "/setup-customer", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<CustomerSignupResponse> registerCustomer(@RequestBody@NonNull Customer customer){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+
+        Customer newCustomer = foodOrderingService.createCustomer(customer, null);
+        logger.info("registerCustomer  {0}", newCustomer);
+        String message ="";
+
+        if(newCustomer != null) {
+            message = "You have signed up successfully Please check your email to verify your account.";
+
+            return new ResponseEntity<CustomerSignupResponse>(new CustomerSignupResponse(newCustomer.getFirstname() +" "+customer.getLastname() , newCustomer.getVerificationCode(),message), HttpStatus.OK);
+        }else{
+            message = "Failed to sign up, please try again!";
+            return new ResponseEntity<CustomerSignupResponse>(new CustomerSignupResponse(newCustomer.getFirstname() +" "+customer.getLastname(), "",message),HttpStatus.OK);
+        }
+    }
+
+    @PostMapping(value = "/setup-courier", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<CourierSignupResponse> registerCourier(@RequestBody@NonNull Courier courier) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+        Courier newCourier = foodOrderingService.createCourier(courier, null);
+        logger.info("registerCourier  {0}", newCourier);
+        String message ="";
+
+        if(newCourier != null) {
+            message = "You have signed up successfully Please check your email to verify your account.";
+
+            return new ResponseEntity<CourierSignupResponse>(new CourierSignupResponse(newCourier.getFirstname() +" "+newCourier.getLastname() , newCourier.getVerificationCode(),message), HttpStatus.OK);
+        }else{
+            message = "Failed to sign up, please try again!";
+            return new ResponseEntity<CourierSignupResponse>(new CourierSignupResponse(newCourier.getFirstname() +" "+newCourier.getLastname(), "",message),HttpStatus.OK);
+        }
+    }
+
     @GetMapping("/verify-store")
     public ResponseEntity<String> verifyStore(@Param("verificationCode") String verificationCode){
         Shop verifyShop = foodOrderingService.findVerificationCodeByShopName(verificationCode);
@@ -99,8 +134,30 @@ public class FoodDeliveryController {
                     "or verification code is incorrect.", HttpStatus.OK);
         }
     }
-
-
+    @GetMapping("/verify-customer")
+    public ResponseEntity<String> verifyCustomer(@Param("verificationCode") String verificationCode){
+        //TODO to complete verifyCustomer
+        Customer verifyCustomer = null;//foodOrderingService.findVerificationCodeByShopName(verificationCode);
+        if(verifyCustomer != null) {
+            //foodOrderingService.verifyStore(verifyCustomer);//updateShop();
+            return new ResponseEntity<String>("Congratulations, your account has been verified.\n", HttpStatus.OK);
+        }else{
+            return new ResponseEntity<String>("Sorry, we could not verify account. It maybe already verified,\n" +
+                    "or verification code is incorrect.", HttpStatus.OK);
+        }
+    }
+    @GetMapping("/verify-courier")
+    public ResponseEntity<String> verifyCourier(@Param("verificationCode") String verificationCode){
+        //TODO to complete verifyCourier
+        Customer verifyCustomer = null;//foodOrderingService.findVerificationCodeByShopName(verificationCode);
+        if(verifyCustomer != null) {
+            //foodOrderingService.verifyStore(verifyCustomer);//updateShop();
+            return new ResponseEntity<String>("Congratulations, your account has been verified.\n", HttpStatus.OK);
+        }else{
+            return new ResponseEntity<String>("Sorry, we could not verify account. It maybe already verified,\n" +
+                    "or verification code is incorrect.", HttpStatus.OK);
+        }
+    }
     @GetMapping("/test-validation/{message}")
     public ResponseEntity<String> testValidation(@PathVariable("message") String message) throws IOException {
         //openReadWriteToAFile(message);

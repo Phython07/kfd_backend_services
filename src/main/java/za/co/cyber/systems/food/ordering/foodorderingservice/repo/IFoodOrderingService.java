@@ -61,4 +61,25 @@ public interface IFoodOrderingService {
     Account findAccountById(String id);
     Account findAccountByAccountNumber(String accountNumber);
 
-}
+    public Customer updateCustomer(Customer customer);
+
+    public Customer createCustomer(Customer customer,InputStream inputStream);
+    List<Customer> findAllCustomers();
+
+    Customer findCustomerByFirstLastName(String firstName,String lastName);
+
+    Customer findCustomerById(String id);
+    Customer findCustomerByIdNumber(String idNumber);
+
+    public Courier createCourier(Courier courier, InputStream inputStream);
+
+    public Courier updateCourier(Courier courier);
+
+    List<Courier> findAllCouriers();
+
+    Courier findCourierByFirstLastName(String firstName,String lastName);
+
+    Courier findCourierById(String id);
+    Courier findCourierByIdNumber(String idNumber);
+
+    }

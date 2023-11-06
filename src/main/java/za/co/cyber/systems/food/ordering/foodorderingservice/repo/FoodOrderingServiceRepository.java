@@ -31,6 +31,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String ORDER_MANAGER_COLLECTION = "ordermanager";
     private static final String ACCOUNT_COLLECTION = "account";
     private static final String CUSTOMER_COLLECTION = "customer";
+    private static final String COURIER_COLLECTION = "courier";
 
 
     //private final Clock clock;
@@ -140,9 +141,9 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public Account updateAccount(Account account) {
-        Update currentCounterUpdate = update("currentCounter", account).set("currentBalance", account);
+        Update balanceUpdate = update("balance", account.getBalance()).set("dateModified",account.getDateModified());
 
-        return null; //mongoTemplate.findAndModify(query(where("shopId").is(shopId).and("currentDate").is(currentDate)), currentCounterUpdate,OrderManager.class,ORDER_MANAGER_COLLECTION);
+        return mongoTemplate.findAndModify(query(where("accNumber").is(account.getAccNumber())), balanceUpdate, Account.class,ACCOUNT_COLLECTION);
     }
 
     @Override
@@ -180,8 +181,52 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
-    public Customer updateCustomer(Customer customer) {
-        return null;
+    public Customer updateCustomer(Customer customer, String id) {
+        Query query = query(where("id").is(id));
+
+        Update accountIdUpdate = update("accountId",customer.getAccountId()).set("dateModified",customer.getDateModified());
+
+        Customer updatedCustomer = mongoTemplate.findAndModify(query,accountIdUpdate,Customer.class,CUSTOMER_COLLECTION);
+
+        return updatedCustomer;
+    }
+    @Override
+    public Courier updateCourier(Courier courier, String id) {
+        Query query = query(where("id").is(id));
+
+        Update accountIdUpdate = update("accountId",courier.getAccountId()).set("dateModified",courier.getDateModified());
+
+        Courier updatedCourier = mongoTemplate.findAndModify(query,accountIdUpdate,Courier.class,COURIER_COLLECTION);
+
+        return updatedCourier;
+    }
+
+    @Override
+    public Courier createCourier(Courier courier) {
+        return mongoTemplate.save(courier, COURIER_COLLECTION);
+    }
+
+    @Override
+    public List<Courier> findAllCouriers() {
+        return mongoTemplate.findAll(Courier.class, COURIER_COLLECTION);
+    }
+
+    @Override
+    public Courier findCourierByFirstLastName(String firstName, String lastName) {
+        Query query = query(where("firstname").is(firstName).and("lastname").is(lastName));
+        return mongoTemplate.findOne(query, Courier.class,COURIER_COLLECTION);
+    }
+
+    @Override
+    public Courier findCourierById(String id) {
+        Query query = query(where("id").is(id));
+        return mongoTemplate.findOne(query, Courier.class,COURIER_COLLECTION);
+    }
+
+    @Override
+    public Courier findCourierByIdNumber(String idNumber) {
+        Query query = query(where("courierId").is(idNumber));
+        return mongoTemplate.findOne(query, Courier.class,COURIER_COLLECTION);
     }
 
     @Override
@@ -214,7 +259,6 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
- //       List<PlaceOrder> p = mongoTemplate.find(query(where("orderNumber").is(orderNumber)),PlaceOrder.class,PLACE_ORDER_COLLECTION);
         return mongoTemplate.findAndModify(query(where("orderNumber").is(orderNumber)),update("orderStatus",OrderStatus.valueOf(status)),PlaceOrder.class,PLACE_ORDER_COLLECTION);
     }
 

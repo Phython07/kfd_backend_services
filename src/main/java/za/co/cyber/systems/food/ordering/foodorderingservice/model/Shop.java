@@ -17,8 +17,9 @@ public class Shop {
     private String id;
     private String shopRegNo;
     private String shopName;
-    private long lat;
-    private long lon;
+    private String lat;
+    private String lon;
+    private String coordinatesAddress;
     private String ownerName;
     private String ownerLastname;
     private String ownerEmail;
@@ -33,6 +34,9 @@ public class Shop {
     private String accountId;
     private StoreOwner storeOwner;
     private List<MenuCategoryID> listOfMenuCategoryId;
+    private String dateCreated;
+    private String dateModified;
+    private String dateExpired;
 
     @JsonDeserialize
     private Binary shopLogo;
