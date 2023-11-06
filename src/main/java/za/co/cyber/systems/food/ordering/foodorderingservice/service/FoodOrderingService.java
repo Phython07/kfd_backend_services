@@ -424,7 +424,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
             Courier newCourier= foodOrderingServiceRepository.createCourier(courier);
 
-            Account account = createAccount(buildAccount(false, newCourier.getId(), UserType.CUSTOMER ));
+            Account account = createAccount(buildAccount(false, newCourier.getId(), UserType.COURIER ));
             courier.setAccountId(account.getId());
 
             //update db
