@@ -160,31 +160,31 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public Account findAccountByUserType(String userType) {
         Query query = query(where("userType").is(userType));
-        return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
+        return mongoTemplate.findOne(query,Account.class,ACCOUNT_COLLECTION);
     }
 
     @Override
     public List<Account> findAllAccountByUserType(String userType) {
         Query query = query(where("userType").is(userType));
-        return mongoTemplate.find(query,Account.class,CUSTOMER_COLLECTION);
+        return mongoTemplate.find(query,Account.class,ACCOUNT_COLLECTION);
     }
 
     @Override
     public Account findAccountByUserId(String userId) {
         Query query = query(where("userId").is(userId));
-        return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
+        return mongoTemplate.findOne(query,Account.class,ACCOUNT_COLLECTION);
     }
 
     @Override
     public Account findAccountById(String id) {
         Query query = query(where("id").is(id));
-        return mongoTemplate.findOne(query,Account.class,CUSTOMER_COLLECTION);
+        return mongoTemplate.findOne(query,Account.class,ACCOUNT_COLLECTION);
     }
 
     @Override
     public Account findAccountByAccountNumber(String accountNumber) {
         Query query = query(where("accNumber").is(accountNumber));
-        return mongoTemplate.findOne(query, Account.class,CUSTOMER_COLLECTION);
+        return mongoTemplate.findOne(query, Account.class,ACCOUNT_COLLECTION);
     }
 
     @Override

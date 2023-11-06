@@ -66,7 +66,7 @@ public static final String LEADING_ZEROS = "100";
         DecimalFormatSymbols decimalFormatSymbols = new DecimalFormatSymbols();
         decimalFormatSymbols.setDecimalSeparator('.');
         decimalFormatSymbols.setGroupingSeparator(' ');
-        String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format(amount);
+        String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format(new BigDecimal(amount));
         return new BigDecimal(strWalletBal);
     }
 

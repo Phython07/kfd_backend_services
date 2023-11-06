@@ -24,6 +24,7 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidat
 import za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,38 +77,41 @@ public class FoodDeliveryController {
     }
 
     private void initAppManagerAccount(){
-        /*   firstname;
-       lastname;
-      email;
-      phone;
-      dateCreated;
-      dateModified;
-      dateExpired;
-      secret;
-      isActive;
-      ownerAddress;
-     ownerIdType;
-     lat;
-     lon;
-     coordinatesAddress;
-    private StoreOwner storeOwner;*/
+
       AppManager createAppManager = AppManager.builder()
               .firstname("Cyber")
               .lastname("Systems")
               .email("rotshi.ludzulu@gmail.com")
               .phone("0763658367")
               .secret("**********")
+              .managerId("191919212121")
               .isActive(true)
               .ownerAddress("CyberSystems Pty")
               .dateCreated(ConstantUtil.getCurrentDateTimeFormatter())
               .dateExpired(null)
               .dateModified(ConstantUtil.getCurrentDateTimeFormatter())
         .build();
-      AppManager appManager = foodOrderingService.createAppManager(createAppManager,null);
-      if(appManager != null){
+
+
+      AppManager existingAppManager = foodOrderingService.findAppManagerByIdNumber(createAppManager.getManagerId());
+
+
+      if(existingAppManager != null){
+         BigDecimal currentBalance = foodOrderingService.findAppManagerBalance(existingAppManager.getManagerId());
           logger.info("*** App Manager setup successfully! ***");
+          logger.info("*** App Manager Name: *** "+existingAppManager.getFirstname()+" "+existingAppManager.getLastname());
+          logger.info("*** App Manager Balance *** "+currentBalance);
+          logger.info("*** successfully! ***");
+
       }else{
-          logger.error("*** Failed to initAppManagerAccount  Init ***");
+          logger.error("*** App Manager not initiated AppManager account  Init ***");
+          AppManager newAppManager = foodOrderingService.createAppManager(createAppManager,null);
+          BigDecimal currentBalance = foodOrderingService.findAppManagerBalance(newAppManager.getManagerId());
+
+          logger.info("*** App Manager setup successfully! ***");
+          logger.info("*** App Manager Name: *** "+newAppManager.getFirstname()+" "+newAppManager.getLastname());
+          logger.info("*** App Manager Balance *** "+currentBalance);
+          logger.info("*** successfully! ***");
 
       }
     }

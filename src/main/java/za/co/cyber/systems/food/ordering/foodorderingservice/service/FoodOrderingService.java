@@ -477,7 +477,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         if(existingCourier == null) {
             String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(appManager.getSecret());
             appManager.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
-            appManager.setActive(false);
+
             StoreOwner storeOwner = StoreOwner.builder().encodedStoreKey(encryptedStoreKey).email(appManager.getEmail()).build();
 
             saveStoreOwner(storeOwner);
