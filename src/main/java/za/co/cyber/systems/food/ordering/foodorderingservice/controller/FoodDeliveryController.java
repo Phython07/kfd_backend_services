@@ -12,10 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.CourierSignupResponse;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.CustomerSignupResponse;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ShopSignupResponse;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
@@ -114,6 +111,25 @@ public class FoodDeliveryController {
           logger.info("*** successfully! ***");
 
       }
+    }
+    @PostMapping(value = "/fetch-account-details", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<AccountResponse> fecthAccountDetails(@RequestBody@NonNull AccountRequest accountRequest) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+
+        Account account = foodOrderingService.findAccountByAccountNumber(accountRequest.getAccNumber());
+        if(account != null) {
+            AccountResponse accountResponse = AccountResponse.builder()
+                    .balance(account.getBalance())
+                    .accNumber(account.getAccNumber())
+                    .dateCreated(account.getDateCreated())
+                    .dateExpired(account.getDateExpired())
+                    .dateModified(account.getDateModified())
+                    .message("successful").build();
+            return new ResponseEntity<AccountResponse>(accountResponse, HttpStatus.OK);
+        }else{
+            String message = "Failed to fetch account details, please try again!";
+            AccountResponse accountResponse = AccountResponse.builder().message(message).build();
+            return new ResponseEntity<AccountResponse>(accountResponse, HttpStatus.OK);
+        }
     }
 
     @PostMapping(value = "/setup-store", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
