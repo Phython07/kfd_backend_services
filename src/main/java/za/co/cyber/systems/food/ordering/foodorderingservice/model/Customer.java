@@ -28,8 +28,9 @@ public class Customer {
     private boolean isActive;
     private String verificationCode;
     private String accountId;
-    private String ownerAddress;
-    private String ownerIdType;
+    private String address;
+    private String idType;
+    private String idNo;
     private String lat;
     private String lon;
     private String coordinatesAddress;

@@ -8,9 +8,11 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
-public class StoreOwnerLoginRequestDto {
+public class LoginResponseDto {
 
-    private String username;
-    private String password;
+  private boolean isAuthenticated;
+  private String message;
+  private String shopSession;
+  private String shopName;
 
 }

@@ -20,6 +20,7 @@ public class Account {
     private String dateExpired;
     private String dateModified;
     private String balance;
+    private String cashin;
     private boolean withdrawable;
 
 }

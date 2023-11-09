@@ -119,6 +119,7 @@ public class FoodDeliveryController {
         if(account != null) {
             AccountResponse accountResponse = AccountResponse.builder()
                     .balance(account.getBalance())
+                    .cashin(account.getCashin())
                     .accNumber(account.getAccNumber())
                     .dateCreated(account.getDateCreated())
                     .dateExpired(account.getDateExpired())
@@ -145,7 +146,7 @@ public class FoodDeliveryController {
             return new ResponseEntity<ShopSignupResponse>(new ShopSignupResponse(newShop.getShopName(), newShop.getVerificationCode(),message), HttpStatus.OK);
         }else{
             message = "Failed to sign up, please try again!";
-            return new ResponseEntity<ShopSignupResponse>(new ShopSignupResponse(shop.getShopName(), "",message),HttpStatus.OK);
+            return new ResponseEntity<ShopSignupResponse>(new ShopSignupResponse("", "",message),HttpStatus.OK);
         }
     }
 
@@ -153,7 +154,7 @@ public class FoodDeliveryController {
     public ResponseEntity<CustomerSignupResponse> registerCustomer(@RequestBody@NonNull Customer customer){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
 
         Customer newCustomer = foodOrderingService.createCustomer(customer, null);
-        logger.info("registerCustomer  {0}", newCustomer);
+        logger.info("registerCustomer "+ customer);
         String message ="";
 
         if(newCustomer != null) {
@@ -162,7 +163,7 @@ public class FoodDeliveryController {
             return new ResponseEntity<CustomerSignupResponse>(new CustomerSignupResponse(newCustomer.getFirstname() +" "+customer.getLastname() , newCustomer.getVerificationCode(),message), HttpStatus.OK);
         }else{
             message = "Failed to sign up, please try again!";
-            return new ResponseEntity<CustomerSignupResponse>(new CustomerSignupResponse(newCustomer.getFirstname() +" "+customer.getLastname(), "",message),HttpStatus.OK);
+            return new ResponseEntity<CustomerSignupResponse>(new CustomerSignupResponse("", "",message),HttpStatus.OK);
         }
     }
 
@@ -178,7 +179,7 @@ public class FoodDeliveryController {
             return new ResponseEntity<CourierSignupResponse>(new CourierSignupResponse(newCourier.getFirstname() +" "+newCourier.getLastname() , newCourier.getVerificationCode(),message), HttpStatus.OK);
         }else{
             message = "Failed to sign up, please try again!";
-            return new ResponseEntity<CourierSignupResponse>(new CourierSignupResponse(newCourier.getFirstname() +" "+newCourier.getLastname(), "",message),HttpStatus.OK);
+            return new ResponseEntity<CourierSignupResponse>(new CourierSignupResponse("", "",message),HttpStatus.OK);
         }
     }
 
@@ -195,10 +196,9 @@ public class FoodDeliveryController {
     }
     @GetMapping("/verify-customer")
     public ResponseEntity<String> verifyCustomer(@Param("verificationCode") String verificationCode){
-        //TODO to complete verifyCustomer
-        Customer verifyCustomer = null;//foodOrderingService.findVerificationCodeByShopName(verificationCode);
+        Customer verifyCustomer = foodOrderingService.verifyCustomerByVerificationCode(verificationCode);
         if(verifyCustomer != null) {
-            //foodOrderingService.verifyStore(verifyCustomer);//updateShop();
+            foodOrderingService.verifyCustomer(verifyCustomer);//updateShop();
             return new ResponseEntity<String>("Congratulations, your account has been verified.\n", HttpStatus.OK);
         }else{
             return new ResponseEntity<String>("Sorry, we could not verify account. It maybe already verified,\n" +
@@ -208,9 +208,9 @@ public class FoodDeliveryController {
     @GetMapping("/verify-courier")
     public ResponseEntity<String> verifyCourier(@Param("verificationCode") String verificationCode){
         //TODO to complete verifyCourier
-        Customer verifyCustomer = null;//foodOrderingService.findVerificationCodeByShopName(verificationCode);
-        if(verifyCustomer != null) {
-            //foodOrderingService.verifyStore(verifyCustomer);//updateShop();
+        Courier verifyCourier = foodOrderingService.verifyCourierByVerificationCode(verificationCode);
+        if(verifyCourier != null) {
+            foodOrderingService.verifyCourier(verifyCourier);//updateShop();
             return new ResponseEntity<String>("Congratulations, your account has been verified.\n", HttpStatus.OK);
         }else{
             return new ResponseEntity<String>("Sorry, we could not verify account. It maybe already verified,\n" +

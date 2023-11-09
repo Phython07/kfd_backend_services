@@ -6,6 +6,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
@@ -167,6 +168,18 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public List<Account> findAllAccountByUserType(String userType) {
         Query query = query(where("userType").is(userType));
         return mongoTemplate.find(query,Account.class,ACCOUNT_COLLECTION);
+    }
+
+    @Override
+    public Courier verifyCourierByVerificationCode(String verificationCode) {
+        return mongoTemplate.findOne(query(where("verificationCode").is(verificationCode)), Courier.class, COURIER_COLLECTION);
+
+    }
+
+    @Override
+    public Customer verifyCustomerByVerificationCode(String verificationCode) {
+        return mongoTemplate.findOne(query(where("verificationCode").is(verificationCode)), Customer.class, CUSTOMER_COLLECTION);
+
     }
 
     @Override
@@ -350,6 +363,14 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         return  mongoTemplate.findOne(query(where("ownerEmail").is(username)), Shop.class, SHOP_COLLECTION);
     }
 
+    @Override
+    public Customer findCustomerByUsername(String username) {
+        return  mongoTemplate.findOne(query(where("email").is(username)), Customer.class, CUSTOMER_COLLECTION);
+    }
+    @Override
+    public Courier findCourierByUsername(String username) {
+        return  mongoTemplate.findOne(query(where("email").is(username)), Courier.class, COURIER_COLLECTION);
+    }
 
     @Override
     public Order saveOrder(Order order) {

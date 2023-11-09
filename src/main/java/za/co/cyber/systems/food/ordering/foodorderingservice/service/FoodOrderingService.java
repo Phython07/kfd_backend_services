@@ -6,9 +6,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import za.co.cyber.systems.food.ordering.foodorderingservice.controller.FoodDeliveryController;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.login.FoodEncrypter;
@@ -22,7 +21,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
-import java.rmi.server.UID;
 import java.util.*;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.*;
@@ -133,7 +131,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         Account account = new Account();
         account.setAccNumber(UUID.randomUUID().toString());
-
+        account.setCashin(formatCashAmount(new BigDecimal(0.00)));
         account.setBalance(formatCashAmount(new BigDecimal(0.00)));
         account.setWithdrawable(isWithdrawable);
         account.setDateCreated(ConstantUtil.getCurrentDateTimeFormatter());
@@ -273,7 +271,24 @@ public class FoodOrderingService implements IFoodOrderingService {
     public void verifyStore(Shop verifyShop){
         verifyShop.setActive(true);
         verifyShop.setVerificationCode(null);//Note:this will remove the field in mongodb
+        verifyShop.setDateModified(getCurrentDateTimeFormatter());
         foodOrderingServiceRepository.saveShop(verifyShop);
+    }
+
+    @Override
+    public void verifyCourier(Courier verifyCourier) {
+        verifyCourier.setActive(true);
+        verifyCourier.setVerificationCode(null);//Note:this will remove the field in mongodb
+        verifyCourier.setDateModified(getCurrentDateTimeFormatter());
+        foodOrderingServiceRepository.createCourier(verifyCourier);
+    }
+
+    @Override
+    public void verifyCustomer(Customer verifyCustomer) {
+        verifyCustomer.setActive(true);
+        verifyCustomer.setVerificationCode(null);//Note:this will remove the field in mongodb
+        verifyCustomer.setDateModified(getCurrentDateTimeFormatter());
+        foodOrderingServiceRepository.createCustomer(verifyCustomer);
     }
 
     private void saveStoreOwner(StoreOwner storeOwner){
@@ -366,6 +381,16 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
+    public Courier verifyCourierByVerificationCode(String verificationCode) {
+        return foodOrderingServiceRepository.verifyCourierByVerificationCode(verificationCode);
+    }
+
+    @Override
+    public Customer verifyCustomerByVerificationCode(String verificationCode) {
+        return foodOrderingServiceRepository.verifyCustomerByVerificationCode(verificationCode);
+    }
+
+    @Override
     public Account findAccountByUserId(String userId) {
         return foodOrderingServiceRepository.findAccountByUserId(userId);
     }
@@ -387,7 +412,10 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public Customer createCustomer(Customer customer, InputStream inputStream) {
+        customer.setCustomerId(customer.getIdNo());
+
         Customer existingCustomer = foodOrderingServiceRepository.findCustomerByIdNumber(customer.getCustomerId());
+
         if(existingCustomer == null) {
             String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(customer.getSecret());
             customer.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
@@ -553,11 +581,11 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public Customer findCustomerByIdNumber(String idNumber) {
-        return findCustomerByIdNumber(idNumber);
+        return foodOrderingServiceRepository.findCustomerByIdNumber(idNumber);
     }
 
     private OrderManager findOrderManagerByShopIdAndDate(String shopId, String date){
-        return findByShopIdAndDate(shopId,date);
+        return foodOrderingServiceRepository.findByShopIdAndDate(shopId,date);
     }
 
     @Override
@@ -575,10 +603,52 @@ public class FoodOrderingService implements IFoodOrderingService {
         return foodOrderingServiceRepository.findAllPlacedOrdersByShopIdAndStatus(shopId,status);
     }
 
-    @Override
-    public StoreOwnerLoginResponseDto findShopByUsername(String username) {
-        StoreOwnerLoginResponseDto response = new StoreOwnerLoginResponseDto();
 
+    @Override
+    public LoginResponseDto findCourierByUsername(String username) {
+        LoginResponseDto response = new LoginResponseDto();
+        Courier courier = foodOrderingServiceRepository.findCourierByUsername(username);
+
+        if(courier != null){
+            if(courier.isActive()){
+                response.setAuthenticated(true);
+                response.setShopSession(courier.getId());//TODO courierId as sessionId
+                response.setShopName(courier.getFirstname());
+                response.setMessage("You are are loggedIn to your account "+username+" !");
+            }else {
+                response.setShopName(courier.getFirstname());
+                response.setMessage(courier.getEmail()+" is not activated please find email sent and activate first!");
+            }
+        }else{
+            response.setMessage("Uhh i hope you are not in the wrong account "+username+" !");
+        }
+        return response;
+    }
+
+    @Override
+    public LoginResponseDto findCustomerByUsername(String username) {
+        LoginResponseDto response = new LoginResponseDto();
+        Customer customer = foodOrderingServiceRepository.findCustomerByUsername(username);
+
+        if(customer != null){
+            if(customer.isActive()){
+                response.setAuthenticated(true);
+                response.setShopSession(customer.getId());//TODO shopId as sessionId
+                response.setShopName(customer.getFirstname());
+                response.setMessage("You are are loggedIn to your account "+username+" !");
+            }else {
+                response.setShopName(customer.getFirstname());
+                response.setMessage(customer.getEmail()+" is not activated please find email sent and activate first!");
+            }
+        }else{
+            response.setMessage("Uhh i hope you are not in the wrong account "+username+" !");
+        }
+        return response;
+    }
+
+    @Override
+    public LoginResponseDto findShopByUsername(String username) {
+        LoginResponseDto response = new LoginResponseDto();
         Shop shop = foodOrderingServiceRepository.findShopByUsername(username);
 
         if(shop != null){

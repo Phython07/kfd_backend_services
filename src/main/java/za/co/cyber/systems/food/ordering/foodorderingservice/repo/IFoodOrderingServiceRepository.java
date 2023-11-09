@@ -1,6 +1,7 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
 
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
@@ -108,5 +109,14 @@ public interface IFoodOrderingServiceRepository{
     String findAppManagerBalance(String appManagerId);
 
     public List<Account> findAllAccountByUserType(String userType);
+
+    public Courier verifyCourierByVerificationCode(String verificationCode);
+    public Customer verifyCustomerByVerificationCode(String verificationCode);
+
+    public Courier findCourierByUsername(String username);
+    public Customer findCustomerByUsername(String username);
+
+
+
 
     }

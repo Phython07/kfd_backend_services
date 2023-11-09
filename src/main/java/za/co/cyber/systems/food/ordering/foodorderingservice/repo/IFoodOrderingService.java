@@ -1,6 +1,6 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
@@ -27,6 +27,8 @@ public interface IFoodOrderingService {
 
     public Shop findShopByName(String name);
     public void verifyStore(Shop verifyShop);
+    public void verifyCustomer(Customer verifyCustomer);
+    public void verifyCourier(Courier verifyCourier);
 
     public List<MenuCategory> findAllMenuCategory();
     public MenuCategory saveMenuCategory(List<MenuCategory> menuCategoryList, InputStream inputStream);
@@ -39,7 +41,7 @@ public interface IFoodOrderingService {
     public Optional<Shop> findShopById(String shopId) throws ShopNotFoundException;
     public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId);
     public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId,String status);
-    public StoreOwnerLoginResponseDto findShopByUsername(String username);
+    public LoginResponseDto findShopByUsername(String username);
     public MenuItem findMenuItemById(String menuItemId);
     public long findOrderCountByShopId(String shopId,String orderStatus);
 
@@ -99,5 +101,11 @@ public interface IFoodOrderingService {
 
     public List<Account> findAllAccountByUserType(String userType);
 
+    public Courier verifyCourierByVerificationCode(String verificationCode);
+    public Customer verifyCustomerByVerificationCode(String verificationCode);
+
+
+    public LoginResponseDto findCourierByUsername(String username);
+    public LoginResponseDto findCustomerByUsername(String username);
 
 }

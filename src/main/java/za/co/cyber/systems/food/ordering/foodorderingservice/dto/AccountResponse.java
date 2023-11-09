@@ -11,6 +11,7 @@ import lombok.*;
 public class AccountResponse {
 
     private String balance;
+    private String cashin;
     private String accNumber;
     private String dateCreated;
     private String dateExpired;

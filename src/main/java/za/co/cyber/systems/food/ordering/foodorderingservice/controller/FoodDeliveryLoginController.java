@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ForgotStoreOwnerRequestDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ForgotStoreOwnerResponse;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginRequestDto;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.StoreOwnerLoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginRequestDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.model.UserType;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
 
 @RestController
@@ -28,19 +29,38 @@ public class FoodDeliveryLoginController {
 
 
     @PostMapping(value = "/auth/login",consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<StoreOwnerLoginResponseDto> authenticateStoreOwner(@RequestBody StoreOwnerLoginRequestDto loginDto){
+    public ResponseEntity<LoginResponseDto> authenticateStoreOwner(@RequestBody LoginRequestDto loginDto){
 
-        StoreOwnerLoginResponseDto response = foodOrderingService.findShopByUsername(loginDto.getUsername());//ownerEmail
+        LoginResponseDto response = foodOrderingService.findShopByUsername(loginDto.getUsername());//ownerEmail
 
-         logger.info("login response ",response.getMessage());
+         logger.info("partner login response "+response);
          return new ResponseEntity<>(response,HttpStatus.OK);
     }
+
+    @PostMapping(value = "/auth/customer/login",consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LoginResponseDto> authenticateCustomer(@RequestBody LoginRequestDto loginDto){
+
+        LoginResponseDto response = foodOrderingService.findCustomerByUsername(loginDto.getUsername());//ownerEmail
+
+        logger.info("customer login response "+response);
+        return new ResponseEntity<>(response,HttpStatus.OK);
+    }
+
+    @PostMapping(value = "/auth/courier/login",consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LoginResponseDto> authenticateCourier(@RequestBody LoginRequestDto loginDto){
+
+        LoginResponseDto response = foodOrderingService.findCourierByUsername(loginDto.getUsername());//ownerEmail
+
+        logger.info("courier login response "+response);
+        return new ResponseEntity<>(response,HttpStatus.OK);
+    }
+
 
     @PostMapping(value = "/forgot/password",consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ForgotStoreOwnerResponse> forgotStoreOwner(ForgotStoreOwnerRequestDto forgotStoreOwnerRequestDto){
 
         ForgotStoreOwnerResponse response = ForgotStoreOwnerResponse.builder().message("why did you forget ur pass hehehe, anyway check you email!").build();
-        logger.info("forgot password response ",response);
+        logger.info("forgot password response "+response);
 
         return new ResponseEntity<>(response,HttpStatus.OK);
     }

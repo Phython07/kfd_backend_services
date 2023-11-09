@@ -29,12 +29,18 @@ public class PlaceOrder {
 
     private String collectOrDeliver;
 
+//todo addd dekivery fee and fee field
+    private String deliveryFee;
+    private String serviceFee;
+
+    private String itemsTotal;
+    private String total;
 
 
 
 
 
-    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId) {
+    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
         this.orderStatus = orderStatus;
@@ -42,19 +48,27 @@ public class PlaceOrder {
         this.shopId = shopId;
         this.userId = userId;
         this.categoryId = categoryId;
+        this.serviceFee = serviceFee;
+        this.deliveryFee = deliveryFee;
+        this.itemsTotal = itemsTotal;
+        this.total = total;
      }
 
-    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId) {
+    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
         this.orderStatus = orderStatus;
         this.shopId = shopId;
         this.userId = userId;
         this.categoryId = categoryId;
+        this.serviceFee = serviceFee;
+        this.deliveryFee = deliveryFee;
+        this.itemsTotal = itemsTotal;
+        this.total = total;
 
     }
 
-    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver) {
+    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver,String deliveryFee,String serviceFee,String itemsTotal, String total) {
         this.orderNumber = orderNumber;
         this.orderStatus = orderStatus;
         this.listOfOrders = listOfOrders;
@@ -68,7 +82,10 @@ public class PlaceOrder {
         this.longitude = longitude;
         this.deliveryAddress = deliveryAddress;
         this.collectOrDeliver = collectOrDeliver;
-
+        this.serviceFee = serviceFee;
+        this.deliveryFee = deliveryFee;
+        this.itemsTotal = itemsTotal;
+        this.total = total;
     }
 
     public PlaceOrder(){
@@ -196,6 +213,22 @@ public class PlaceOrder {
         return orderNumberRef;
     }
 
+    public String getDeliveryFee() {
+        return deliveryFee;
+    }
+
+    public void setDeliveryFee(String deliveryFee) {
+        this.deliveryFee = deliveryFee;
+    }
+
+    public String getServiceFee() {
+        return serviceFee;
+    }
+
+    public void setServiceFee(String serviceFee) {
+        this.serviceFee = serviceFee;
+    }
+
     @Override
     public String toString() {
         return "PlaceOrder{" +
@@ -214,7 +247,12 @@ public class PlaceOrder {
                 ", longitude='" + longitude + '\'' +
                 ", deliveryAddress='" + deliveryAddress + '\'' +
                 ", collectOrDeliver='" + collectOrDeliver + '\'' +
+                ", deliveryFee='" + deliveryFee + '\'' +
+                ", serviceFee='" + serviceFee + '\''
+                + ", itemsTotal='" + itemsTotal + '\'' +
+                ", total='" + total + '\'' +
                 '}';
+
     }
 
     public void setOrderNumberRef(String orderNumberRef) {
