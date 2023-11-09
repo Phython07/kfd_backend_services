@@ -612,11 +612,11 @@ public class FoodOrderingService implements IFoodOrderingService {
         if(courier != null){
             if(courier.isActive()){
                 response.setAuthenticated(true);
-                response.setShopSession(courier.getId());//TODO courierId as sessionId
-                response.setShopName(courier.getFirstname());
+                response.setSessionId(courier.getId());//TODO courierId as sessionId
+                response.setUsername(courier.getFirstname());
                 response.setMessage("You are are loggedIn to your account "+username+" !");
             }else {
-                response.setShopName(courier.getFirstname());
+                response.setUsername(courier.getFirstname());
                 response.setMessage(courier.getEmail()+" is not activated please find email sent and activate first!");
             }
         }else{
@@ -633,11 +633,11 @@ public class FoodOrderingService implements IFoodOrderingService {
         if(customer != null){
             if(customer.isActive()){
                 response.setAuthenticated(true);
-                response.setShopSession(customer.getId());//TODO shopId as sessionId
-                response.setShopName(customer.getFirstname());
+                response.setSessionId(customer.getId());//TODO shopId as sessionId
+                response.setUsername(customer.getFirstname());
                 response.setMessage("You are are loggedIn to your account "+username+" !");
             }else {
-                response.setShopName(customer.getFirstname());
+                response.setUsername(customer.getFirstname());
                 response.setMessage(customer.getEmail()+" is not activated please find email sent and activate first!");
             }
         }else{
@@ -654,11 +654,11 @@ public class FoodOrderingService implements IFoodOrderingService {
         if(shop != null){
             if(shop.isActive()){
                 response.setAuthenticated(true);
-                response.setShopSession(shop.getId());//TODO shopId as sessionId
-                response.setShopName(shop.getShopName());
+                response.setSessionId(shop.getId());//TODO shopId as sessionId
+                response.setUsername(shop.getShopName());
                 response.setMessage("You are are loggedIn to your store "+username+" !");
             }else {
-                response.setShopName(shop.getShopName());
+                response.setUsername(shop.getShopName());
                 response.setMessage(shop.getShopName()+" is not activated please find email sent and activate first!");
             }
         }else{

@@ -12,7 +12,7 @@ public class LoginResponseDto {
 
   private boolean isAuthenticated;
   private String message;
-  private String shopSession;
-  private String shopName;
+  private String sessionId;
+  private String username;
 
 }

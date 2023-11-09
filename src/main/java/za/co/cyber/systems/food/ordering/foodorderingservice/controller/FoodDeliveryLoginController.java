@@ -28,7 +28,7 @@ public class FoodDeliveryLoginController {
     }
 
 
-    @PostMapping(value = "/auth/login",consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/auth/partner/login",consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LoginResponseDto> authenticateStoreOwner(@RequestBody LoginRequestDto loginDto){
 
         LoginResponseDto response = foodOrderingService.findShopByUsername(loginDto.getUsername());//ownerEmail
