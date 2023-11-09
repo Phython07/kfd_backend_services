@@ -14,5 +14,6 @@ public class LoginResponseDto {
   private String message;
   private String sessionId;
   private String username;
+  private String validTill;//todo valid for 30minutes session fix
 
 }
