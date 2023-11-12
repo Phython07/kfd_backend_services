@@ -26,6 +26,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.getCurrentDateTimeFormatter;
+
 @RestController
 @RequestMapping(value = "/food-ordering-service-api/v1")
 public class FoodDeliveryController {
@@ -84,9 +86,9 @@ public class FoodDeliveryController {
               .managerId("191919212121")
               .isActive(true)
               .ownerAddress("CyberSystems Pty")
-              .dateCreated(ConstantUtil.getCurrentDateTimeFormatter())
+              .dateCreated(getCurrentDateTimeFormatter())
               .dateExpired(null)
-              .dateModified(ConstantUtil.getCurrentDateTimeFormatter())
+              .dateModified(getCurrentDateTimeFormatter())
         .build();
 
 
@@ -94,7 +96,7 @@ public class FoodDeliveryController {
 
 
       if(existingAppManager != null){
-         BigDecimal currentBalance = foodOrderingService.findAppManagerBalance(existingAppManager.getManagerId());
+         double currentBalance = foodOrderingService.findAppManagerBalance(existingAppManager.getManagerId());
           logger.info("*** App Manager setup successfully! ***");
           logger.info("*** App Manager Name: *** "+existingAppManager.getFirstname()+" "+existingAppManager.getLastname());
           logger.info("*** App Manager Balance *** "+currentBalance);
@@ -103,7 +105,7 @@ public class FoodDeliveryController {
       }else{
           logger.error("*** App Manager not initiated AppManager account  Init ***");
           AppManager newAppManager = foodOrderingService.createAppManager(createAppManager,null);
-          BigDecimal currentBalance = foodOrderingService.findAppManagerBalance(newAppManager.getManagerId());
+          double currentBalance = foodOrderingService.findAppManagerBalance(newAppManager.getManagerId());
 
           logger.info("*** App Manager setup successfully! ***");
           logger.info("*** App Manager Name: *** "+newAppManager.getFirstname()+" "+newAppManager.getLastname());
@@ -115,7 +117,34 @@ public class FoodDeliveryController {
     @PostMapping(value = "/fetch-account-details", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
     public ResponseEntity<AccountResponse> fecthAccountDetails(@RequestBody@NonNull AccountRequest accountRequest) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
 
-        Account account = foodOrderingService.findAccountByAccountNumber(accountRequest.getAccNumber());
+        Account account = null;
+        if (accountRequest.isSearchUserId()){
+            account = foodOrderingService.findAccountByUserId(accountRequest.getUserid());
+         }else{
+            account = foodOrderingService.findAccountByAccountNumber(accountRequest.getSessionId());
+        }
+
+        if(account != null) {
+            AccountResponse accountResponse = AccountResponse.builder()
+                    .balance(account.getBalance())
+                    .cashin(account.getCashin())
+                    .accNumber(account.getAccNumber())
+                    .dateCreated(account.getDateCreated())
+                    .dateExpired(account.getDateExpired())
+                    .dateModified(account.getDateModified())
+                    .message("successful").build();
+            return new ResponseEntity<AccountResponse>(accountResponse, HttpStatus.OK);
+        }else{
+            String message = "Failed to fetch account details, please try again!";
+            AccountResponse accountResponse = AccountResponse.builder().message(message).build();
+            return new ResponseEntity<AccountResponse>(accountResponse, HttpStatus.OK);
+        }
+    }
+
+    @PostMapping(value = "/fetch-user-account-details", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
+    public ResponseEntity<AccountResponse> fecthAccountDetailForUser(@RequestBody@NonNull AccountRequest accountRequest) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+
+        Account account = foodOrderingService.findAccountByUserId(accountRequest.getUserid());
         if(account != null) {
             AccountResponse accountResponse = AccountResponse.builder()
                     .balance(account.getBalance())
@@ -204,6 +233,12 @@ public class FoodDeliveryController {
             return new ResponseEntity<String>("Sorry, we could not verify account. It maybe already verified,\n" +
                     "or verification code is incorrect.", HttpStatus.OK);
         }
+    }
+
+    @GetMapping("/get-time")
+    public ResponseEntity<String> getTime(){
+        String currentTime = getCurrentDateTimeFormatter();
+        return new ResponseEntity<String>("current Time: "+currentTime, HttpStatus.OK);
     }
     @GetMapping("/verify-courier")
     public ResponseEntity<String> verifyCourier(@Param("verificationCode") String verificationCode){
@@ -462,11 +497,11 @@ public class FoodDeliveryController {
 
 
     @PostMapping("/place-order")
-    public ResponseEntity<PlaceOrder> placeOrder(@RequestBody PlaceOrder placeOrder)  {
+    public ResponseEntity<PlaceOrder> placeOrder(@RequestBody@NonNull PlaceOrder placeOrder)  {
         PlaceOrder newlyplacedOrder = null;
         placeOrder.setListOfOrdersObj(convertJsonToObject(placeOrder.getListOfOrders().toString()));
         placeOrder.setListOfOrders(null);
-        logger.info("**** new place order  {0}" + placeOrder);
+        logger.info("**** incoming new place order  {0}" + placeOrder);
 
         try {
             newlyplacedOrder = foodOrderingService.placeOrder(placeOrder);
@@ -478,6 +513,48 @@ public class FoodDeliveryController {
         logger.info("new place order  {0}" + newlyplacedOrder);
         return new ResponseEntity<>(newlyplacedOrder,HttpStatus.OK);
     }
+
+    @PostMapping("/deposit")
+    public ResponseEntity<String> deposit(@RequestBody AccountRequest accountRequest)  {
+        logger.info("**** deposit ***" + accountRequest);
+        boolean result = foodOrderingService.creditAccount(accountRequest.getAccNumber(),accountRequest.getDepositAmount());
+        logger.info("**** deposited ***"+accountRequest.getDepositAmount()+ " To:"+accountRequest.getAccNumber() +" results:"+ result);
+
+        return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
+    }
+
+    @PostMapping("/withdraw")
+    public ResponseEntity<String> withdraw(@RequestBody AccountRequest accountRequest)  {
+        logger.info("**** withdraw ***" + accountRequest);
+        boolean result = foodOrderingService.debitAccount(accountRequest.getAccNumber(),accountRequest.getDebitAmount());
+        logger.info("**** withdrawed ***"+accountRequest.getDepositAmount()+ " From:"+accountRequest.getAccNumber() +" results:"+ result);
+        return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
+    }
+
+    @GetMapping("/view-customers")
+    public ResponseEntity<List<Customer>> findCustomers() {
+        List<Customer> listOfCustomers = foodOrderingService.findAllCustomers();
+        logger.info("findShopById  {0}" + listOfCustomers);
+        return new ResponseEntity<>(listOfCustomers, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-all-customers/{active}")
+    public ResponseEntity<List<Customer>> findActiveCustomers(@PathVariable("active") String active ) {
+        List<Customer> listOfCustomers = foodOrderingService.findActiveCstomers(active);
+        logger.info("getAllCustomers  {0}" + listOfCustomers);
+        return new ResponseEntity<>(listOfCustomers, HttpStatus.OK);
+    }
+
+
+    @PostMapping("/remove-account/{idNumber}")
+    public ResponseEntity<String> removeAccount(@PathVariable String idNumber)  {
+        logger.info("**** removeAccount ***" + idNumber);
+        boolean result = foodOrderingService.removeAccount(idNumber);
+        logger.info("**** removedAccount *** "+idNumber+" results:"+ result);
+
+        return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
+    }
+
 
 
     @GetMapping("/findShops/{shopId}")

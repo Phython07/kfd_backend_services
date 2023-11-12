@@ -9,7 +9,8 @@ import java.util.List;
 
 
 public class PlaceOrder {
-    
+
+
     @Id
     private String id;
     private String orderNumber;
@@ -37,6 +38,9 @@ public class PlaceOrder {
     private String total;
 
 
+    public PlaceOrder(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
 
 
 
@@ -148,9 +152,6 @@ public class PlaceOrder {
         this.categoryId = categoryId;
     }
 
-    public PlaceOrder(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
 
     public String getDate() {
         return date;
@@ -227,6 +228,22 @@ public class PlaceOrder {
 
     public void setServiceFee(String serviceFee) {
         this.serviceFee = serviceFee;
+    }
+
+    public String getItemsTotal() {
+        return itemsTotal;
+    }
+
+    public void setItemsTotal(String itemsTotal) {
+        this.itemsTotal = itemsTotal;
+    }
+
+    public String getTotal() {
+        return total;
+    }
+
+    public void setTotal(String total) {
+        this.total = total;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
+import com.mongodb.client.result.DeleteResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -139,6 +140,12 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public OrderManager findByShopIdAndDate(String shopId, String date) {
         Query  findByShopIdAndDateQuery = query(where("shopId").is(shopId).and("currentDate").is(date));
         return mongoTemplate.findOne(findByShopIdAndDateQuery,OrderManager.class,ORDER_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public boolean removeAccount(String idNumber) {
+        DeleteResult deleteResult = mongoTemplate.remove(query(where("idNo").is(idNumber)), Customer.class, CUSTOMER_COLLECTION);
+        return deleteResult.wasAcknowledged();
     }
 
     @Override
@@ -423,6 +430,10 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         return mongoTemplate.findAll(Shop.class, SHOP_COLLECTION);
     }
 
+    @Override
+    public List<Customer> findCustomerByStatus(String active) {
+        return mongoTemplate.find(query(where("isActive").is(active)),Customer.class,CUSTOMER_COLLECTION);
+    }
 
     @Override
     public MenuItem updateMenu(MenuItem updatedMenuItem, String menuId) {

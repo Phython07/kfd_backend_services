@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.AccountRequest;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
@@ -187,6 +188,11 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
+    public boolean removeAccount(String idNumber) {
+        return foodOrderingServiceRepository.removeAccount(idNumber);
+    }
+
+    @Override
     public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException {
         String orderNumber = null;
         String orderNumberRef = null;
@@ -199,8 +205,6 @@ public class FoodOrderingService implements IFoodOrderingService {
         logger.info("**** currentDate  *****"+currentDateTime);
 
         logger.info("**** getLastThreeCharacters  *****"+getLastThreeCharacters("6542bddc6b6ba7707a480b62"));
-
-        orderNumberRef = currentDateTime ;
 
         OrderManager orderManager = findOrderManagerByShopIdAndDate(placeOrder.getShopId(), currentDateTime);
         int currentCounter = -1;
@@ -216,7 +220,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderManager.setShopId(placeOrder.getShopId());
             orderManager.setCurrentCounter(currentCounter);
             orderManager.setCurrentDate(currentDateTime);
-            orderManager.setCurrentBalance(new BigDecimal(100.00));//TODO order total must be set here
+            orderManager.setCurrentBalance(new BigDecimal(placeOrder.getTotal()));//TODO order total must be set here
 
            orderManager = foodOrderingServiceRepository.updateOrderManager(orderManager, placeOrder.getShopId(), currentDateTime);
             logger.info("**** Updating Order Manager Success *****"+orderManager.toString());
@@ -341,6 +345,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public OrderManager updateOrderManager(OrderManager orderManager) {
+       //todo orderManager.setDateModified(getCurrentDateTimeFormatter());
         return foodOrderingServiceRepository.updateOrderManager(orderManager);
     }
 
@@ -351,7 +356,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public Account updateAccount(Account account) {
-
+        account.setDateModified(getCurrentDateTimeFormatter());
         return foodOrderingServiceRepository.updateAccount(account);
     }
 
@@ -556,7 +561,7 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public BigDecimal findAppManagerBalance(String appManagerId) {
+    public double findAppManagerBalance(String appManagerId) {
         String balanceStr = foodOrderingServiceRepository.findAppManagerBalance(appManagerId);
         if(balanceStr!=null){
             return formatCashAmount(balanceStr);
@@ -644,6 +649,49 @@ public class FoodOrderingService implements IFoodOrderingService {
             response.setMessage("Uhh i hope you are not in the wrong account "+username+" !");
         }
         return response;
+    }
+
+    @Override
+    public boolean creditAccount(String accountNumber, String amount) {
+       Account account = foodOrderingServiceRepository.findAccountByAccountNumber(accountNumber);
+       if(account != null){
+           Double dAmount = Double.parseDouble(amount);
+           String trimmedAmount = account.getBalance().replaceAll(" ","");
+           double currentBalanceAmount = formatCashAmount(trimmedAmount);
+           String newBalance = String.valueOf(currentBalanceAmount + dAmount);
+           account.setBalance(newBalance);
+           logger.info("**** creditAccount *** updating account");
+           updateAccount(account);
+           logger.info("**** creditAccount *** updated account");
+
+           return true;
+
+
+       }
+        return false;
+    }
+
+    @Override
+    public boolean debitAccount(String accountNumber, String amount) {
+        Account account = foodOrderingServiceRepository.findAccountByAccountNumber(accountNumber);
+        if(account != null){
+            Double dAmount = Double.parseDouble(amount);
+            String trimmedAmount = account.getBalance().replaceAll(" ","");
+            double currentBalanceAmount = formatCashAmount(trimmedAmount);
+            String newBalance = String.valueOf(currentBalanceAmount - dAmount);
+            account.setBalance(newBalance);
+
+            logger.info("**** debitAccount *** updating account");
+            updateAccount(account);
+            logger.info("**** debitAccount *** updated account");
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public List<Customer> findActiveCstomers(String active) {
+        return foodOrderingServiceRepository.findCustomerByStatus(active);
     }
 
     @Override

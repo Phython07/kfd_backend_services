@@ -97,7 +97,7 @@ public interface IFoodOrderingService {
 
     AppManager findAppManagerById(String id);
     AppManager findAppManagerByIdNumber(String idNumber);
-    BigDecimal findAppManagerBalance(String appManagerId);
+    double findAppManagerBalance(String appManagerId);
 
     public List<Account> findAllAccountByUserType(String userType);
 
@@ -108,4 +108,11 @@ public interface IFoodOrderingService {
     public LoginResponseDto findCourierByUsername(String username);
     public LoginResponseDto findCustomerByUsername(String username);
 
+   public boolean creditAccount(String accountNumber,String amount);
+   public boolean debitAccount(String accountNumber,String amount);
+
+
+    List<Customer> findActiveCstomers(String active);
+
+    boolean removeAccount(String idNumber);
 }

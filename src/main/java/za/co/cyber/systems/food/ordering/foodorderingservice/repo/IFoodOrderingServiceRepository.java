@@ -117,6 +117,7 @@ public interface IFoodOrderingServiceRepository{
     public Customer findCustomerByUsername(String username);
 
 
+    List<Customer> findCustomerByStatus(String active);
 
-
-    }
+    boolean removeAccount(String idNumber);
+}
