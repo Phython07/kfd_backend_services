@@ -100,11 +100,12 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public Shop saveShop(Shop shop, InputStream inputStream)  {
+    public Shop saveShop(Shop shop, InputStream incomingLogoData,InputStream incomingOwnerData)  {
         Shop existingShop = foodOrderingServiceRepository.findShopByName(shop.getShopName()).orElse(null);
         if(existingShop == null) {
             String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(shop.getPassCode());
-            shop.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
+            shop.setImageDataLogoBin(new Binary(BsonBinarySubType.BINARY, getImage(incomingLogoData)));
+            shop.setImageDataOwnerBin(new Binary(BsonBinarySubType.BINARY, getImage(incomingOwnerData)));
             shop.setActive(false);
             shop.setVerificationCode(generateVerificationCode("#"+shop.getShopName() + shop.getShopRegNo()));
             StoreOwner storeOwner = StoreOwner.builder().encodedStoreKey(encryptedStoreKey).email(shop.getOwnerEmail()).build();
@@ -206,6 +207,9 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         logger.info("**** getLastThreeCharacters  *****"+getLastThreeCharacters("6542bddc6b6ba7707a480b62"));
 
+        /**
+         * handling order manager this need to be move to a method
+         */
         OrderManager orderManager = findOrderManagerByShopIdAndDate(placeOrder.getShopId(), currentDateTime);
         int currentCounter = -1;
 
@@ -235,7 +239,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderManager.setShopId(placeOrder.getShopId());
             orderManager.setCurrentCounter(ONE);
             orderManager.setCurrentDate(currentDateTime);
-            orderManager.setCurrentBalance(new BigDecimal(10.00));
+            orderManager.setCurrentBalance(new BigDecimal(placeOrder.getTotal()));
 
             foodOrderingServiceRepository.saveOrderManager(orderManager);
             logger.info("**** saveOrderManager Success  *****" );
@@ -244,6 +248,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         placeOrder.setOrderNumberRef(orderNumberRef);
         placeOrder.setOrderNumber(orderNumber);
         placeOrder.setOrderStatus(OrderStatus.NEW);
+
 
         try {
             foodOrderingServiceRepository.findShopById(placeOrder.getShopId()).orElseThrow();
@@ -255,8 +260,117 @@ public class FoodOrderingService implements IFoodOrderingService {
         } catch (ShopNotFoundException e) {
             throw new FailedToPlaceOrderException(e.getMessage());
         }
+        logger.info("*** performAccountSettlements: started");
+
+        //perform calc and sttlements (customer,partner,appmanager)
+        performAccountSettlements(placeOrder);
+        logger.info("*** performAccountSettlements: completed");
 
         return foodOrderingServiceRepository.placeOrder(placeOrder);
+
+    }
+
+    private void customerSettlement(String accountNumber, double orderTotalAmount){
+        Account account = findAccountByAccountNumber(accountNumber);
+
+        if(account != null){
+
+         double customerAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ",""));
+         double customerAccountNewCurrentBalance = customerAccountCurrentBalance - orderTotalAmount;
+
+         account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(customerAccountNewCurrentBalance)));
+
+         logger.info("*** customerAccountNewCurrentBalance: "+customerAccountNewCurrentBalance);
+
+         updateAccount(account);
+
+         logger.info("*** customer updateAccount: completed");
+        }
+
+    }
+
+    private void courierSettlement(String accountNumber, double deliveryTotalAmount){
+        Account account = findAccountByAccountNumber(accountNumber);
+
+        if(account != null){
+            double courierAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ",""));
+            double courierAccountNewCurrentBalance = courierAccountCurrentBalance - deliveryTotalAmount;
+
+            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(courierAccountNewCurrentBalance)));
+
+            logger.info("*** courierAccountNewCurrentBalance: "+courierAccountNewCurrentBalance);
+
+            updateAccount(account);
+
+            logger.info("*** courier updateAccount: completed");
+        }
+
+    }
+
+    private void partnerSettlement(String accountNumber, double orderTotalAmount ){
+        Account account = findAccountByAccountNumber(accountNumber);
+
+        if(account != null){
+            double courierAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ",""));
+            double courierAccountNewCurrentBalance = courierAccountCurrentBalance + orderTotalAmount;
+
+            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(courierAccountNewCurrentBalance)));
+
+            logger.info("*** partnerAccountNewCurrentBalance: "+courierAccountNewCurrentBalance);
+
+            updateAccount(account);
+
+            logger.info("*** partner updateAccount: completed");
+        }
+    }
+    private void appManagerSettlement(double deliveryFee, double customerServiceFee, double partnerServiceFee){
+
+
+        Account account = findAllAccountByUserType(UserType.OWNER_APP_MANAGER.name()).get(FIRST_INDEX);
+
+        if(account != null){
+            double appManagerAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ","") );
+            double appManagerAccountNewCurrentBalance = appManagerAccountCurrentBalance + deliveryFee + customerServiceFee + partnerServiceFee ;
+
+            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(appManagerAccountNewCurrentBalance)));
+
+            logger.info("*** appManagerAccountNewCurrentBalance: "+appManagerAccountNewCurrentBalance);
+
+            updateAccount(account);
+
+            logger.info("*** app-manager updateAccount: completed");
+        }
+    }
+
+    private void performAccountSettlements(PlaceOrder placeOrder){
+        double itemTotal = Double.parseDouble(placeOrder.getItemsTotal());
+        double total = Double.parseDouble(placeOrder.getTotal());
+        double deliveryFee = Double.parseDouble(placeOrder.getDeliveryFee());
+        double serviceFee = Double.parseDouble(placeOrder.getServiceFee());
+
+        Account account = null;
+        try {
+           Shop shop = findShopById(placeOrder.getShopId()).get();
+           account =  findAccountById(shop.getAccountId());
+
+            //settlement for CUSTOMER
+            customerSettlement(placeOrder.getCustomerAccountNumber(), total);
+            logger.info("customerSettlement completed: "+total);
+
+            //settlement for PARTNER
+            if(account != null) {
+                partnerSettlement(account.getAccNumber(), total);
+                logger.info("partnerSettlement completed: "+total);
+
+            }
+            //settlement for APP-MANAGER
+            appManagerSettlement(deliveryFee, serviceFee, PARTNER_SERVICE_FEE);
+            logger.info("appManagerSettlement completed: "+(deliveryFee + serviceFee + PARTNER_SERVICE_FEE));
+
+        } catch (ShopNotFoundException e) {
+            logger.info("ShopNotFoundException "+e.getMessage());
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -616,6 +730,8 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         if(courier != null){
             if(courier.isActive()){
+                Account account = findAccountById(courier.getAccountId());
+                response.setAccountNumber(account.getAccNumber());
                 response.setAuthenticated(true);
                 response.setSessionId(courier.getId());//TODO courierId as sessionId
                 response.setUsername(courier.getFirstname());
@@ -637,6 +753,8 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         if(customer != null){
             if(customer.isActive()){
+                Account account = findAccountById(customer.getAccountId());
+                response.setAccountNumber(account.getAccNumber());
                 response.setAuthenticated(true);
                 response.setSessionId(customer.getId());//TODO shopId as sessionId
                 response.setUsername(customer.getFirstname());
@@ -701,10 +819,14 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         if(shop != null){
             if(shop.isActive()){
-                response.setAuthenticated(true);
-                response.setSessionId(shop.getId());//TODO shopId as sessionId
-                response.setUsername(shop.getShopName());
-                response.setMessage("You are are loggedIn to your store "+username+" !");
+                Account account = findAccountById(shop.getAccountId());
+                if(account != null) {
+                    response.setAccountNumber(account.getAccNumber());
+                    response.setAuthenticated(true);
+                    response.setSessionId(shop.getId());//TODO shopId as sessionId
+                    response.setUsername(shop.getShopName());
+                    response.setMessage("You are are loggedIn to your store " + username + " !");
+                }
             }else {
                 response.setUsername(shop.getShopName());
                 response.setMessage(shop.getShopName()+" is not activated please find email sent and activate first!");

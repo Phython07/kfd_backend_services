@@ -37,6 +37,9 @@ public class PlaceOrder {
     private String itemsTotal;
     private String total;
 
+    private String customerAccountNumber;
+    private String partnerAccountNumber;
+
 
     public PlaceOrder(String errorMessage) {
         this.errorMessage = errorMessage;
@@ -44,7 +47,7 @@ public class PlaceOrder {
 
 
 
-    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total) {
+    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
         this.orderStatus = orderStatus;
@@ -56,9 +59,11 @@ public class PlaceOrder {
         this.deliveryFee = deliveryFee;
         this.itemsTotal = itemsTotal;
         this.total = total;
+        this.customerAccountNumber = customerAccountNumber;
+        this.partnerAccountNumber = partnerAccountNumber;
      }
 
-    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total) {
+    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
         this.orderStatus = orderStatus;
@@ -69,10 +74,11 @@ public class PlaceOrder {
         this.deliveryFee = deliveryFee;
         this.itemsTotal = itemsTotal;
         this.total = total;
-
+        this.customerAccountNumber = customerAccountNumber;
+        this.partnerAccountNumber = partnerAccountNumber;
     }
 
-    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver,String deliveryFee,String serviceFee,String itemsTotal, String total) {
+    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber) {
         this.orderNumber = orderNumber;
         this.orderStatus = orderStatus;
         this.listOfOrders = listOfOrders;
@@ -90,6 +96,8 @@ public class PlaceOrder {
         this.deliveryFee = deliveryFee;
         this.itemsTotal = itemsTotal;
         this.total = total;
+        this.customerAccountNumber = customerAccountNumber;
+        this.partnerAccountNumber = partnerAccountNumber;
     }
 
     public PlaceOrder(){
@@ -246,6 +254,22 @@ public class PlaceOrder {
         this.total = total;
     }
 
+    public String getCustomerAccountNumber() {
+        return customerAccountNumber;
+    }
+
+    public void setCustomerAccountNumber(String customerAccountNumber) {
+        this.customerAccountNumber = customerAccountNumber;
+    }
+
+    public String getPartnerAccountNumber() {
+        return partnerAccountNumber;
+    }
+
+    public void setPartnerAccountNumber(String partnerAccountNumber) {
+        this.partnerAccountNumber = partnerAccountNumber;
+    }
+
     @Override
     public String toString() {
         return "PlaceOrder{" +
@@ -265,12 +289,14 @@ public class PlaceOrder {
                 ", deliveryAddress='" + deliveryAddress + '\'' +
                 ", collectOrDeliver='" + collectOrDeliver + '\'' +
                 ", deliveryFee='" + deliveryFee + '\'' +
-                ", serviceFee='" + serviceFee + '\''
-                + ", itemsTotal='" + itemsTotal + '\'' +
+                ", serviceFee='" + serviceFee + '\'' +
+                ", itemsTotal='" + itemsTotal + '\'' +
                 ", total='" + total + '\'' +
+                ", customerAccountNumber='" + customerAccountNumber + '\'' +
+                ", partnerAccountNumber='" + partnerAccountNumber + '\'' +
                 '}';
-
     }
+
 
     public void setOrderNumberRef(String orderNumberRef) {
         this.orderNumberRef = orderNumberRef;

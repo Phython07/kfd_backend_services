@@ -16,6 +16,8 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDt
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.UserType;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
 
+import java.math.BigDecimal;
+
 @RestController
 @RequestMapping(value = "/food-delivery-service/api/v1")
 public class FoodDeliveryLoginController {
@@ -39,6 +41,7 @@ public class FoodDeliveryLoginController {
 
     @PostMapping(value = "/auth/customer/login",consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LoginResponseDto> authenticateCustomer(@RequestBody LoginRequestDto loginDto){
+        String test ="2 168.50";
 
         LoginResponseDto response = foodOrderingService.findCustomerByUsername(loginDto.getUsername());//ownerEmail
 

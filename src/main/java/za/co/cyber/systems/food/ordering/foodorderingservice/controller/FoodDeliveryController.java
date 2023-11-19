@@ -7,23 +7,33 @@ import lombok.NonNull;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
+import za.co.cyber.systems.food.ordering.foodorderingservice.service.PhotoService;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidatorService;
+import za.co.cyber.systems.food.ordering.foodorderingservice.service.VideoService;
 import za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil;
 
+import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.getCurrentDateTimeFormatter;
@@ -36,6 +46,18 @@ public class FoodDeliveryController {
     private final FoodOrderingService foodOrderingService;
 
     @Autowired
+    private PhotoService photoService;
+
+    @Autowired
+    private VideoService videoService;
+
+    @Value("classpath:pizza1.jpeg")
+    private Resource pizza1Resource;
+
+    @Value("classpath:pizza2.jpeg")
+    private Resource pizza2Resource;
+
+    @Autowired
     private ShopValidatorService shopValidatorService;
 
     @Autowired
@@ -44,6 +66,7 @@ public class FoodDeliveryController {
         logger.info("*** FoodDeliveryController  Init ***");
         initAppManagerAccount();
     }
+
 
     private static void openReadWriteToAFile(String message) {
         String filename = "/Users/cyberwonderdev/development/learn-dev/java/food-ordering-service/Tests Java InputStream";
@@ -141,6 +164,51 @@ public class FoodDeliveryController {
         }
     }
 
+    @GetMapping("/photos/{id}")
+    public String getPhoto(@PathVariable String id,Model model){
+        Photo photo = photoService.getPhoto(id);
+        model.addAttribute("title",photo.getTitle());
+        model.addAttribute("image", Base64.getEncoder().encodeToString(photo.getImage().getData()));
+        return "photos";
+    }
+    @PostMapping(value = "/photos/add",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public String addPhoto(@RequestParam("title") String title,@RequestPart MultipartFile image){
+         logger.info("******* add photo");
+          String id = photoService.addPhoto(title,image);
+        return "redirect:/photos/"+id;
+    }
+
+    @GetMapping("/videos/{id}")
+    public String getVideo(@PathVariable String id,Model model){
+        Video video = videoService.getVideo(id);
+        model.addAttribute("title",video.getTitle());
+        model.addAttribute("url", "/videos/stream/"+id);
+        return "videos";
+    }
+
+    @GetMapping("/videos/stream/{id}")
+    public void streamVideo(@PathVariable String id, HttpServletResponse response){
+        Video video = videoService.getVideo(id);
+
+        try {
+            FileCopyUtils.copy(video.getInputStream(), response.getOutputStream());
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @PostMapping("/videos/add")
+    public String addVideo(@RequestParam("title") String title, MultipartFile image, Model model){
+        String id = videoService.addVideo(title,image);
+        return "redirect:/videos/"+id;
+    }
+
+
+
+
+
     @PostMapping(value = "/fetch-user-account-details", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
     public ResponseEntity<AccountResponse> fecthAccountDetailForUser(@RequestBody@NonNull AccountRequest accountRequest) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
 
@@ -163,10 +231,21 @@ public class FoodDeliveryController {
     }
 
     @PostMapping(value = "/setup-store", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
-    public ResponseEntity<ShopSignupResponse> registerStore(@RequestBody@NonNull Shop shop){//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
+    public ResponseEntity<ShopSignupResponse> registerStore(@RequestBody@NonNull Shop shop, InputStream incomingLogoData,InputStream incomingOwnerData) throws IOException {
 
-        Shop newShop = foodOrderingService.saveShop(shop, null);
-        logger.info("registerShop  {0}", newShop);
+        loadImageFromResource();
+        if(incomingLogoData != null){
+            logger.info("*** Got some incomingLogoImageData ***");
+
+        }
+        if(incomingOwnerData != null){
+            logger.info("*** Got some incomingOwnerImageData ***");
+
+        }
+
+
+        Shop newShop = foodOrderingService.saveShop(shop, incomingLogoData, incomingOwnerData);
+        logger.info("registerShop "+ newShop);
         String message ="";
 
         if(newShop != null) {
@@ -419,10 +498,16 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(""+numberOfOrders, HttpStatus.OK);
     }
 
+
+    private void loadImageFromResource(){
+        logger.info("*** loadImageFromResource  Init ***");
+
+    }
+
     @PostMapping(value = "/add-menu-item", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_OCTET_STREAM_VALUE})
     public ResponseEntity<MenuItem> addMenuItem(@RequestBody MenuItem newMenuItem) {//InputStream incomingImageData, @RequestBody Menu newMenu) throws IOException {
         MenuItem menuItem = foodOrderingService.saveMenu(newMenuItem,null);
-        logger.info("addMenu found ", menuItem);
+        logger.info("addMenu found "+ menuItem);
         return new ResponseEntity<>(menuItem,HttpStatus.OK);
     }
 

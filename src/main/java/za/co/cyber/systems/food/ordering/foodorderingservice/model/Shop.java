@@ -4,6 +4,7 @@ import lombok.*;
 import org.bson.types.Binary;
 import org.springframework.data.annotation.Id;
 
+import java.io.InputStream;
 import java.util.List;
 
 @Getter
@@ -39,7 +40,9 @@ public class Shop {
     private String dateExpired;
 
     @JsonDeserialize
-    private Binary shopLogo;
+    private Binary imageDataLogoBin;
+    @JsonDeserialize
+    private Binary imageDataOwnerBin;
 
 
 }

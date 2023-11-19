@@ -2,6 +2,9 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.util;
 
 import lombok.NonNull;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -20,7 +23,8 @@ public static final String ORDER_NUMBER_DATE_FORMAT = "dd-MM-yyyy";
 public static final int ONE = 1;
 public static final int FOUR = 1;
 public static final String LEADING_ZEROS = "100";
-
+    public static final double PARTNER_SERVICE_FEE = 2.20;
+    public static final int FIRST_INDEX = 0;
 
 
     public static final String getCurrentDateTimeFormatter(){
@@ -89,5 +93,18 @@ public static final String LEADING_ZEROS = "100";
 
 
         return shopIdString + dateString + shopCounter ;
-    }*/
-}
+    }
+    public static InputStream bitmap2InputStream(Bitmap bm) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        bm.compress(Bitmap.CompressFormat.JPEG, 100, baos);
+        InputStream is = new ByteArrayInputStream(baos.toByteArray());
+        return is;
+    }
+
+    public static InputStream bitmap2InputStream(Bitmap bm, int quality) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        bm.compress(Bitmap.CompressFormat.PNG, quality, baos);
+        InputStream is = new ByteArrayInputStream(baos.toByteArray());
+        return is;
+    }
+*/}

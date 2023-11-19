@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public interface IFoodOrderingService {
     public MenuItem saveMenu(MenuItem menuItem, InputStream inputStream);
-     public Shop saveShop(Shop shop, InputStream inputStream);
+     public Shop saveShop(Shop shop, InputStream incomingLogoData,InputStream incomingOwnerData);
     public Shop findVerificationCodeByShopName(String shopName);
     public Optional<MenuItem> findMenuByName(String menuName);
     public List<MenuItem> findAllMenu();
