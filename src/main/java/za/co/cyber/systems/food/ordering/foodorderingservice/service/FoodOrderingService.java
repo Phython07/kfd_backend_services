@@ -414,6 +414,11 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
 
+    private void saveCustomerOwner(CustomerOwner customerOwner){
+        foodOrderingServiceRepository.saveCustomerOwner(customerOwner);
+    }
+
+
     @Override
     public List<Order> findAllOrders() {
         return foodOrderingServiceRepository.findAllOrders();
@@ -540,10 +545,10 @@ public class FoodOrderingService implements IFoodOrderingService {
             customer.setShopLogo(new Binary(BsonBinarySubType.BINARY, getImage(inputStream)));
             customer.setActive(false);
             customer.setVerificationCode(generateVerificationCode("#"+customer.getFirstname() + customer.getCustomerId()));
-            StoreOwner storeOwner = StoreOwner.builder().encodedStoreKey(encryptedStoreKey).email(customer.getEmail()).build();
+            CustomerOwner customerOwner = CustomerOwner.builder().encodedStoreKey(encryptedStoreKey).email(customer.getEmail()).build();
 
-            saveStoreOwner(storeOwner);
-            customer.setStoreOwner(storeOwner);
+            saveCustomerOwner(customerOwner);
+            customer.setCustomerOwner(customerOwner);
             customer.setAccountId(null);
 
             Customer newCustomer = foodOrderingServiceRepository.createCustomer(customer);
@@ -750,6 +755,29 @@ public class FoodOrderingService implements IFoodOrderingService {
     public LoginResponseDto findCustomerByUsername(String username) {
         LoginResponseDto response = new LoginResponseDto();
         Customer customer = foodOrderingServiceRepository.findCustomerByUsername(username);
+
+        if(customer != null){
+            if(customer.isActive()){
+                Account account = findAccountById(customer.getAccountId());
+                response.setAccountNumber(account.getAccNumber());
+                response.setAuthenticated(true);
+                response.setSessionId(customer.getId());//TODO shopId as sessionId
+                response.setUsername(customer.getFirstname());
+                response.setMessage("You are are loggedIn to your account "+username+" !");
+            }else {
+                response.setUsername(customer.getFirstname());
+                response.setMessage(customer.getEmail()+" is not activated please find email sent and activate first!");
+            }
+        }else{
+            response.setMessage("Uhh i hope you are not in the wrong account "+username+" !");
+        }
+        return response;
+    }
+
+    @Override
+    public LoginResponseDto findCustomerByCredentials(String username, String password) {
+        LoginResponseDto response = new LoginResponseDto();
+        Customer customer = foodOrderingServiceRepository.findCustomerByCredentials(username, password);
 
         if(customer != null){
             if(customer.isActive()){

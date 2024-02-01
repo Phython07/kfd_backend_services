@@ -55,7 +55,7 @@ public class FoodDeliveryController {
     private Resource pizza1Resource;
 
     @Value("classpath:pizza2.jpeg")
-    private Resource pizza2Resource;
+    private Resource pizza2Resource2;
 
     @Autowired
     private ShopValidatorService shopValidatorService;
@@ -165,11 +165,11 @@ public class FoodDeliveryController {
     }
 
     @GetMapping("/photos/{id}")
-    public String getPhoto(@PathVariable String id,Model model){
+    public Photo getPhoto(@PathVariable String id,Model model){
         Photo photo = photoService.getPhoto(id);
         model.addAttribute("title",photo.getTitle());
         model.addAttribute("image", Base64.getEncoder().encodeToString(photo.getImage().getData()));
-        return "photos";
+        return photo;
     }
     @PostMapping(value = "/photos/add",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String addPhoto(@RequestParam("title") String title,@RequestPart MultipartFile image){
@@ -179,11 +179,11 @@ public class FoodDeliveryController {
     }
 
     @GetMapping("/videos/{id}")
-    public String getVideo(@PathVariable String id,Model model){
+    public Video getVideo(@PathVariable String id,Model model){
         Video video = videoService.getVideo(id);
         model.addAttribute("title",video.getTitle());
         model.addAttribute("url", "/videos/stream/"+id);
-        return "videos";
+        return video;
     }
 
     @GetMapping("/videos/stream/{id}")

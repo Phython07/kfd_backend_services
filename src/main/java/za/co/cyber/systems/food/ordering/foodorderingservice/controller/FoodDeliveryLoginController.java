@@ -43,7 +43,7 @@ public class FoodDeliveryLoginController {
     public ResponseEntity<LoginResponseDto> authenticateCustomer(@RequestBody LoginRequestDto loginDto){
         String test ="2 168.50";
 
-        LoginResponseDto response = foodOrderingService.findCustomerByUsername(loginDto.getUsername());//ownerEmail
+        LoginResponseDto response = foodOrderingService.findCustomerByCredentials(loginDto.getUsername(), loginDto.getPassword());//ownerEmail
 
         logger.info("customer login response "+response);
         return new ResponseEntity<>(response,HttpStatus.OK);

@@ -27,6 +27,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String MENU_CATEGORY_COLLECTION = "menucategory";
     private static final String SHOP_COLLECTION = "shop";
     private static final String STORE_OWNER_COLLECTION = "storeowner";
+    private static final String CUSTOMER_OWNER_COLLECTION = "customerowner";
     private static final String SUB_MENU_COLLECTION = "submenu";
     private static final String ORDER_COLLECTION = "order";
     private static final String PLACE_ORDER_COLLECTION = "placeorder";
@@ -66,6 +67,11 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public StoreOwner saveStoreOwner(StoreOwner storeOwner) {
         return mongoTemplate.save(storeOwner, STORE_OWNER_COLLECTION);
+    }
+
+    @Override
+    public CustomerOwner saveCustomerOwner(CustomerOwner customerOwner) {
+        return mongoTemplate.save(customerOwner,CUSTOMER_OWNER_COLLECTION);
     }
 
     @Override
@@ -374,6 +380,13 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public Customer findCustomerByUsername(String username) {
         return  mongoTemplate.findOne(query(where("email").is(username)), Customer.class, CUSTOMER_COLLECTION);
     }
+
+    @Override
+    public Customer findCustomerByCredentials(String username, String password) {
+        return  mongoTemplate.findOne(query(where("email").is(username).and("secret").is(password)), Customer.class, CUSTOMER_COLLECTION);
+
+    }
+
     @Override
     public Courier findCourierByUsername(String username) {
         return  mongoTemplate.findOne(query(where("email").is(username)), Courier.class, COURIER_COLLECTION);

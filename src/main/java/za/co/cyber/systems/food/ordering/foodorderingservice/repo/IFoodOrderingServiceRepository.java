@@ -15,6 +15,7 @@ public interface IFoodOrderingServiceRepository{
     public MenuItem saveMenu(MenuItem menuItem);
      public Shop saveShop(Shop shop);
     public StoreOwner saveStoreOwner(StoreOwner storeOwner);
+    public CustomerOwner saveCustomerOwner(CustomerOwner customerOwner);
     public List<Order> findAllOrders();
 
     public MenuCategory saveMenuCategory(MenuCategory menuCategory);
@@ -115,6 +116,7 @@ public interface IFoodOrderingServiceRepository{
 
     public Courier findCourierByUsername(String username);
     public Customer findCustomerByUsername(String username);
+    public Customer findCustomerByCredentials(String username,String password);
 
 
     List<Customer> findCustomerByStatus(String active);

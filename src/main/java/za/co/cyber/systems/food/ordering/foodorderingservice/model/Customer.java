@@ -34,7 +34,7 @@ public class Customer {
     private String lat;
     private String lon;
     private String coordinatesAddress;
-    private StoreOwner storeOwner;
+    private CustomerOwner customerOwner;
 
 
 

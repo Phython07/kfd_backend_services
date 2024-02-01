@@ -11,6 +11,10 @@ public class Photo {
     private String title;
     private Binary image;
 
+    public Photo() {
+
+    }
+
     public Photo(String title) {
         this.title = title;
     }

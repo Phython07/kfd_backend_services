@@ -107,6 +107,7 @@ public interface IFoodOrderingService {
 
     public LoginResponseDto findCourierByUsername(String username);
     public LoginResponseDto findCustomerByUsername(String username);
+    public LoginResponseDto findCustomerByCredentials(String username, String password);
 
    public boolean creditAccount(String accountNumber,String amount);
    public boolean debitAccount(String accountNumber,String amount);
