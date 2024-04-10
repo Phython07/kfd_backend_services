@@ -19,7 +19,8 @@ public interface IFoodOrderingService {
     public Order saveOrder(Order order);
     public List<Order> findAllOrders();
     public List<Shop> findAllShop();
-    public MenuItem updateMenu(MenuItem updatedMenuItem, String name, InputStream incomingImageData);
+    public MenuItem updateMenu(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData);
+    public MenuItem updateMenuImage(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData);
     public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
     public List<PlaceOrder> findAllOrdersByStatus(String status);
     public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException;

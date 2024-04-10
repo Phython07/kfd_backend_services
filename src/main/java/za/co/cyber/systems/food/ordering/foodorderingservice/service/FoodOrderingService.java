@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.AccountRequest;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
@@ -46,11 +47,37 @@ public class FoodOrderingService implements IFoodOrderingService {
         return null;
     }
 
+    @Override
+    public MenuItem updateMenuImage(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData) {
+        if(updatedMenuItem != null){
+            updatedMenuItem.setImage(new Binary(BsonBinarySubType.BINARY, getImage(incomingImageData)));
+            return foodOrderingServiceRepository.updateMenu(updatedMenuItem,menuId);
+        }
+        return null;
+    }
+
     public Shop updateShop(Shop shop, String shopId, InputStream incomingImageData) {
         if(shop != null){
             //shop.setImage(new Binary(BsonBinarySubType.BINARY, getImage(incomingImageData)));
 
             return foodOrderingServiceRepository.updateShop(shop,shopId);
+        }
+        return null;
+    }
+
+    public MenuItem uploadMenuItemImage(String shopId, String categoryId, MultipartFile image){
+        MenuItem menuItem;
+        try {
+
+            menuItem = foodOrderingServiceRepository.uploadMenuItemImage(shopId,categoryId);
+
+           if(menuItem != null){
+               menuItem.setImage(new Binary(BsonBinarySubType.BINARY, image.getBytes()));
+               return foodOrderingServiceRepository.saveMenu(menuItem);
+           }
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         return null;
     }
@@ -202,7 +229,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         placeOrder.setDate(currentDateTime);
 
         currentDateTime = getCurrentDateFormatter(currentDateTime);
-
+        placeOrder.setCheckdate(currentDateTime);
         logger.info("**** currentDate  *****"+currentDateTime);
 
         logger.info("**** getLastThreeCharacters  *****"+getLastThreeCharacters("6542bddc6b6ba7707a480b62"));
@@ -353,9 +380,16 @@ public class FoodOrderingService implements IFoodOrderingService {
            Shop shop = findShopById(placeOrder.getShopId()).get();
            account =  findAccountById(shop.getAccountId());
 
-            //settlement for CUSTOMER
-            customerSettlement(placeOrder.getCustomerAccountNumber(), total);
-            logger.info("customerSettlement completed: "+total);
+           if(placeOrder.getPaymentType().equals(PAYMENT_TYPE_CASH)){
+           //settlement for CUSTOMER
+               customerSettlement(placeOrder.getCustomerAccountNumber(), 0);
+               logger.info("customerSettlement completed: "+total);
+           } else if (placeOrder.getPaymentType().equals(PAYMENT_TYPE_WALLET)) {
+               //settlement for CUSTOMER
+               customerSettlement(placeOrder.getCustomerAccountNumber(), total);
+               logger.info("customerSettlement completed: "+total);
+           }
+
 
             //settlement for PARTNER
             if(account != null) {

@@ -22,6 +22,7 @@ public class PlaceOrder {
     private String userId;
     private String categoryId;
     private String date;
+    private String checkdate;
     private String  errorMessage;
 
     private String latitude;
@@ -40,6 +41,8 @@ public class PlaceOrder {
     private String customerAccountNumber;
     private String partnerAccountNumber;
 
+    private String paymentType;
+
 
     public PlaceOrder(String errorMessage) {
         this.errorMessage = errorMessage;
@@ -47,7 +50,7 @@ public class PlaceOrder {
 
 
 
-    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber) {
+    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
         this.orderStatus = orderStatus;
@@ -61,9 +64,10 @@ public class PlaceOrder {
         this.total = total;
         this.customerAccountNumber = customerAccountNumber;
         this.partnerAccountNumber = partnerAccountNumber;
+        this.paymentType = paymentType;
      }
 
-    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber) {
+    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber,String paymentType) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
         this.orderStatus = orderStatus;
@@ -76,9 +80,10 @@ public class PlaceOrder {
         this.total = total;
         this.customerAccountNumber = customerAccountNumber;
         this.partnerAccountNumber = partnerAccountNumber;
+        this.paymentType = paymentType;
     }
 
-    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber) {
+    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.orderStatus = orderStatus;
         this.listOfOrders = listOfOrders;
@@ -98,6 +103,7 @@ public class PlaceOrder {
         this.total = total;
         this.customerAccountNumber = customerAccountNumber;
         this.partnerAccountNumber = partnerAccountNumber;
+        this.paymentType = paymentType;
     }
 
     public PlaceOrder(){
@@ -270,6 +276,14 @@ public class PlaceOrder {
         this.partnerAccountNumber = partnerAccountNumber;
     }
 
+    public String getPaymentType() {
+        return paymentType;
+    }
+
+    public void setPaymentType(String paymentType) {
+        this.paymentType = paymentType;
+    }
+
     @Override
     public String toString() {
         return "PlaceOrder{" +
@@ -297,6 +311,13 @@ public class PlaceOrder {
                 '}';
     }
 
+    public String getCheckdate() {
+        return checkdate;
+    }
+
+    public void setCheckdate(String checkdate) {
+        this.checkdate = checkdate;
+    }
 
     public void setOrderNumberRef(String orderNumberRef) {
         this.orderNumberRef = orderNumberRef;

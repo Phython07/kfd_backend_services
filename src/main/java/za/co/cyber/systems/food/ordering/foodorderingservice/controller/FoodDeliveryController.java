@@ -35,6 +35,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.getCurrentDateTimeFormatter;
 
@@ -374,6 +375,20 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(placedOrders, HttpStatus.OK);
     }
 
+    @PostMapping("/upload-menu-item-image/{shopId}/{categoryId}")
+    public ResponseEntity<MenuItem> uploadMenuItemImage(@PathVariable("shopId") String shopId, @PathVariable("categoryId") String categoryId,@RequestPart("image") MultipartFile image){
+        MenuItem menuItem = foodOrderingService.uploadMenuItemImage(shopId, categoryId,image);
+        logger.info("uploadMenuItemImage Incoming request.ShopId: "+shopId +" categoryID: "+categoryId);
+        return new ResponseEntity<>(menuItem, HttpStatus.OK);
+    }
+/*
+@PostMapping(value = "/photos/add",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public String addPhoto(@RequestParam("title") String title,@RequestPart MultipartFile image){
+         logger.info("******* add photo");
+          String id = photoService.addPhoto(title,image);
+        return "redirect:/photos/"+id;
+    }
+ */
     private String getCategoryMenuName(String catId){
         MenuCategory menuCategory = foodOrderingService.findMenuCategoryById(catId);
         if(menuCategory != null){
@@ -491,9 +506,11 @@ public class FoodDeliveryController {
     @GetMapping(value = "/view-shop-order/count/{shopId}/{orderStatus}")
     public ResponseEntity<String> getOrderCountByshopId(@PathVariable("shopId") String shopId, @PathVariable("orderStatus") String orderStatus){
 
-        long numberOfOrders = foodOrderingService.findOrderCountByShopId(shopId,orderStatus);
+        long numberOfOrders = foodOrderingService.findOrderCountByShopId(shopId, orderStatus);
 
         logger.info("getOrderCountByshopId found: "+numberOfOrders);
+        logger.info("shopId found: "+shopId);
+        logger.info("orderStatus found: "+orderStatus);
 
         return new ResponseEntity<>(""+numberOfOrders, HttpStatus.OK);
     }
@@ -527,21 +544,46 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(menuItem,HttpStatus.OK);
     }
 
+    @PutMapping("/update-menu-image/{menuId}")
+    public ResponseEntity<MenuItem> updateMenuItemImage(InputStream incomingImageData, @RequestBody MenuItem updateMenuItem, @PathVariable("menuId")String menuId){
+        MenuItem menuItem = foodOrderingService.updateMenuImage(updateMenuItem, menuId,incomingImageData);
+        logger.debug("updated Menu Item Image {0}"+ menuItem.toString());
+        return new ResponseEntity<>(menuItem,HttpStatus.OK);
+    }
+
 
     @GetMapping("/findCategoryAndShop/{categoryId}")
     public ResponseEntity<List<MenuItem>> findCategoryById(@PathVariable("categoryId") String categoryId ) throws ShopNotFoundException {
        List<MenuItem> menuItemList = foodOrderingService.findMenuItemByCategoryId(categoryId);
        String shopName = "";
 
+        if(menuItemList.isEmpty()) {
+            logger.info("MenuList list size? " +menuItemList.size());
+        }
+
        for(MenuItem menuItem : menuItemList){
            try {
-               shopName = foodOrderingService.findShopById(menuItem.getShopId()).get().getShopName();
+               logger.info("####");
+               logger.info("menuItem Name: "+menuItem.getName());
+               logger.info("menuItem ID: "+menuItem.getId());
+               logger.info("menuItem Shop ID: "+menuItem.getShopId());
+               logger.info("menuItem Shop Name: "+menuItem.getShopName());
+               logger.info("####");
+
+               Optional<Shop> shop = foodOrderingService.findShopById(menuItem.getShopId());
+
+               if(shop.isPresent()) {
+                   menuItem.setShopName(shop.get().getShopName());
+                   logger.info("for Shop : " + menuItem.getName());
+               }else {
+                   throw new ShopNotFoundException("This shop is not available check if it exists on the db");
+               }
            } catch (ShopNotFoundException e) {
-               throw new ShopNotFoundException(e.getMessage());
+               logger.error("### "+e.getMessage());
+               return new ResponseEntity<>(new ArrayList<>(), HttpStatus.OK);
            }
-           menuItem.setShopName(shopName);
        }
-        logger.info("findCategoryAndShop  {0}", menuItemList);
+        logger.info("findCategoryAndShop  {0}", menuItemList.size());
         return new ResponseEntity<>(menuItemList, HttpStatus.OK);
     }
 

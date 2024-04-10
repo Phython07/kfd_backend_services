@@ -45,7 +45,10 @@ public interface IFoodOrderingServiceRepository{
     public Order saveOrder(Order order);
 
     public MenuItem updateMenu(MenuItem updateMenuItem, String name);
-     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
+
+    public MenuItem uploadMenuItemImage(String shopId, String categoryId);
+
+        public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
 
     public List<MenuItem> findMenuItemByShopId(String shopId, String categoryId);
     public List<MenuItem> findMenuItemByCategoryId(String categoryId);

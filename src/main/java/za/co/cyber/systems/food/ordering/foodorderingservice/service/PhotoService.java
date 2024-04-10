@@ -22,7 +22,7 @@ public class PhotoService {
             photo.setImage(new Binary(BsonBinarySubType.BINARY, image.getBytes()));
             photo = photoRepository.insert(photo);
             return photo.getId();
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             return "Failed to add Photo!";
         }

@@ -25,6 +25,8 @@ public static final int FOUR = 1;
 public static final String LEADING_ZEROS = "100";
     public static final double PARTNER_SERVICE_FEE = 2.20;
     public static final int FIRST_INDEX = 0;
+    public static final String PAYMENT_TYPE_CASH ="CASH" ;
+    public static final String PAYMENT_TYPE_WALLET = "WALLET";
 
 
     public static final String getCurrentDateTimeFormatter(){
