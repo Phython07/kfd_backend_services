@@ -1,6 +1,8 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ProfileInfoDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.UnVerifiedProfileDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
@@ -69,6 +71,8 @@ public interface IFoodOrderingService {
 
     public Customer createCustomer(Customer customer,InputStream inputStream);
     List<Customer> findAllCustomers();
+    List<UnVerifiedProfileDto> findUnVerifiedProfiles(String clientType);
+    ProfileInfoDto findProfileInfo(String clientType, String email);
 
     Customer findCustomerByFirstLastName(String firstName,String lastName);
 

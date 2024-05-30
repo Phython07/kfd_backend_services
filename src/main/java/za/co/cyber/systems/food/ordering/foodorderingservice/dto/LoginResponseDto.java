@@ -16,6 +16,7 @@ public class LoginResponseDto {
   private String username;
   private String ttl;//todo valid for 30minutes session fix
   private String accountNumber;
+  private String shopName;
 
 
 }

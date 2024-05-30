@@ -46,7 +46,7 @@ public interface IFoodOrderingServiceRepository{
 
     public MenuItem updateMenu(MenuItem updateMenuItem, String name);
 
-    public MenuItem uploadMenuItemImage(String shopId, String categoryId);
+    public MenuItem uploadMenuItemImage(String shopId, String categoryId,String menuItemId);
 
         public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
 
@@ -82,6 +82,12 @@ public interface IFoodOrderingServiceRepository{
     public Customer createCustomer(Customer customer);
 
     List<Customer> findAllCustomers();
+    List<Customer> findAllUnVerifiedCustomers();
+    List<Shop> findAllUnVerifiedShops();
+
+    Customer findCustomerByEmail(String email);
+    Shop findShopByEmail(String email);
+
 
     Customer findCustomerByFirstLastName(String firstName,String lastName);
 

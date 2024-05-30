@@ -3,6 +3,7 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
@@ -25,14 +26,10 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderin
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.PhotoService;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.ShopValidatorService;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.VideoService;
-import za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil;
 
-import javax.servlet.http.HttpServletResponse;
 import java.io.*;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.ArrayList;
+ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
@@ -138,6 +135,10 @@ public class FoodDeliveryController {
 
       }
     }
+    void findOrderHistory(){}
+    void findProfileByEmail(){}
+    void findUnActivateProfiles(){}
+
     @PostMapping(value = "/fetch-account-details", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
     public ResponseEntity<AccountResponse> fecthAccountDetails(@RequestBody@NonNull AccountRequest accountRequest) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
 
@@ -375,9 +376,9 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(placedOrders, HttpStatus.OK);
     }
 
-    @PostMapping("/upload-menu-item-image/{shopId}/{categoryId}")
-    public ResponseEntity<MenuItem> uploadMenuItemImage(@PathVariable("shopId") String shopId, @PathVariable("categoryId") String categoryId,@RequestPart("image") MultipartFile image){
-        MenuItem menuItem = foodOrderingService.uploadMenuItemImage(shopId, categoryId,image);
+    @PostMapping("/upload-menu-item-image/{shopId}/{categoryId}/{menuItemId}")
+    public ResponseEntity<MenuItem> uploadMenuItemImage(@PathVariable("shopId") String shopId, @PathVariable("categoryId") String categoryId,@PathVariable("menuItemId") String menuItemId,@RequestPart("image") MultipartFile image){
+        MenuItem menuItem = foodOrderingService.uploadMenuItemImage(shopId, categoryId,menuItemId,image);
         logger.info("uploadMenuItemImage Incoming request.ShopId: "+shopId +" categoryID: "+categoryId);
         return new ResponseEntity<>(menuItem, HttpStatus.OK);
     }
@@ -425,8 +426,6 @@ public class FoodDeliveryController {
 
             list.add(placedOrder);
         }
-
-
         return list;
     }
 
@@ -643,18 +642,18 @@ public class FoodDeliveryController {
 
     @PostMapping("/deposit")
     public ResponseEntity<String> deposit(@RequestBody AccountRequest accountRequest)  {
-        logger.info("**** deposit ***" + accountRequest);
+        logger.info("**** deposit init ***" + accountRequest);
         boolean result = foodOrderingService.creditAccount(accountRequest.getAccNumber(),accountRequest.getDepositAmount());
-        logger.info("**** deposited ***"+accountRequest.getDepositAmount()+ " To:"+accountRequest.getAccNumber() +" results:"+ result);
+        logger.info("**** deposited completed ***"+accountRequest.getDepositAmount()+ " To:"+accountRequest.getAccNumber() +" results:"+ result);
 
         return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
     }
 
     @PostMapping("/withdraw")
     public ResponseEntity<String> withdraw(@RequestBody AccountRequest accountRequest)  {
-        logger.info("**** withdraw ***" + accountRequest);
+        logger.info("**** withdrawal init ***" + accountRequest);
         boolean result = foodOrderingService.debitAccount(accountRequest.getAccNumber(),accountRequest.getDebitAmount());
-        logger.info("**** withdrawed ***"+accountRequest.getDepositAmount()+ " From:"+accountRequest.getAccNumber() +" results:"+ result);
+        logger.info("**** withdraw completed***"+accountRequest.getDepositAmount()+ " From:"+accountRequest.getAccNumber() +" results:"+ result);
         return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
     }
 
@@ -663,6 +662,20 @@ public class FoodDeliveryController {
         List<Customer> listOfCustomers = foodOrderingService.findAllCustomers();
         logger.info("findShopById  {0}" + listOfCustomers);
         return new ResponseEntity<>(listOfCustomers, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-verification-list/{clientType}")
+    public ResponseEntity<List<UnVerifiedProfileDto>> findUnVerifiedProfiles(@PathVariable("clientType") String clientType) {
+        List<UnVerifiedProfileDto> listOfUnVerifiedProfiles = foodOrderingService.findUnVerifiedProfiles(clientType);
+        logger.info("findUnVerifiedProfiles " + listOfUnVerifiedProfiles);
+        return new ResponseEntity<>(listOfUnVerifiedProfiles, HttpStatus.OK);
+    }
+
+    @GetMapping("/view-profile-info/{clientType}/{email}")
+    public ResponseEntity<ProfileInfoDto> findProfilesByEmailId(@PathVariable("clientType") String clientType,@PathVariable("email") String email) {
+        ProfileInfoDto profileInfo = foodOrderingService.findProfileInfo(clientType, email);
+        logger.info("findProfilesByEmailId Email: " + email +" Client-Type: "+clientType);
+        return new ResponseEntity<>(profileInfo, HttpStatus.OK);
     }
 
     @GetMapping("/view-all-customers/{active}")
@@ -701,5 +714,19 @@ public class FoodDeliveryController {
            orderList = new ArrayList<>();
        }
        return orderList;
+    }
+
+    @GetMapping("/download")
+    public void downloadFile(HttpServletResponse response) throws IOException {
+        // Set the content type and attachment header.
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-Disposition", "attachment; filename=\"example.txt\"");
+
+        // Write some content to the response output stream.
+        String content = "This is an example file content.";
+        response.getOutputStream().write(content.getBytes());
+
+        // Flush the output stream and close the response.
+        response.getOutputStream().flush();
     }
 }

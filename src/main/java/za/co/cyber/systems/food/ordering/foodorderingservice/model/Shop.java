@@ -25,6 +25,7 @@ public class Shop {
     private String ownerLastname;
     private String ownerEmail;
     private String ownerAddress;
+    private String phone;
     private String ownerIdType;
     private String idNumber;
     private String passportNo;

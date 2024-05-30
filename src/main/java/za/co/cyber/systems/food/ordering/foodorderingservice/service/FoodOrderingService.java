@@ -7,9 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.AccountRequest;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ClientMenuView;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.login.FoodEncrypter;
@@ -23,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.*;
@@ -65,11 +64,11 @@ public class FoodOrderingService implements IFoodOrderingService {
         return null;
     }
 
-    public MenuItem uploadMenuItemImage(String shopId, String categoryId, MultipartFile image){
+    public MenuItem uploadMenuItemImage(String shopId, String categoryId,String menuItemId, MultipartFile image){
         MenuItem menuItem;
         try {
 
-            menuItem = foodOrderingServiceRepository.uploadMenuItemImage(shopId,categoryId);
+            menuItem = foodOrderingServiceRepository.uploadMenuItemImage(shopId,categoryId,menuItemId);
 
            if(menuItem != null){
                menuItem.setImage(new Binary(BsonBinarySubType.BINARY, image.getBytes()));
@@ -271,7 +270,9 @@ public class FoodOrderingService implements IFoodOrderingService {
             foodOrderingServiceRepository.saveOrderManager(orderManager);
             logger.info("**** saveOrderManager Success  *****" );
         }
+        LocalDateTime orderDate = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
 
+        placeOrder.setDate(getCurrentDateTimeFormatter());
         placeOrder.setOrderNumberRef(orderNumberRef);
         placeOrder.setOrderNumber(orderNumber);
         placeOrder.setOrderStatus(OrderStatus.NEW);
@@ -570,9 +571,9 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public Customer createCustomer(Customer customer, InputStream inputStream) {
-        customer.setCustomerId(customer.getIdNo());
+      //  customer.setCustomerId(customer.getIdNo());
 
-        Customer existingCustomer = foodOrderingServiceRepository.findCustomerByIdNumber(customer.getCustomerId());
+        Customer existingCustomer = foodOrderingServiceRepository.findCustomerByUsername(customer.getEmail());
 
         if(existingCustomer == null) {
             String encryptedStoreKey = FoodEncrypter.getInstance().encryptPasswordCode(customer.getSecret());
@@ -725,6 +726,115 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public List<Customer> findAllCustomers() {
         return foodOrderingServiceRepository.findAllCustomers();
+    }
+
+    @Override
+    public List<UnVerifiedProfileDto> findUnVerifiedProfiles(String clientType) {
+
+        //partner or customer
+        switch (clientType){
+            case "partner":
+               List<Shop> listOfShops = foodOrderingServiceRepository.findAllUnVerifiedShops();
+               return buildUnVerifiedProfileDtoListForShops(listOfShops);
+            case "customer" :
+                List<Customer> listOfCustomers = foodOrderingServiceRepository.findAllUnVerifiedCustomers();
+                return buildUnVerifiedProfileDtoListForCustomers( listOfCustomers);
+
+        }
+
+        return null;
+    }
+
+    @Override
+    public ProfileInfoDto findProfileInfo(String clientType, String email) {
+        //partner or customer
+        switch (clientType){
+            case "partner":
+                Shop shop = foodOrderingServiceRepository.findShopByEmail(email);
+                if(shop !=null) {
+                    return buildProfileDtoListForShops(shop);
+                }
+                break;
+            case "customer" :
+                Customer customer = foodOrderingServiceRepository.findCustomerByEmail(email);
+                if(customer != null) {
+                    return buildProfileDtoListForCustomers(customer);
+                }
+                break;
+
+        }
+        return null;
+    }
+
+    private ProfileInfoDto buildProfileDtoListForCustomers(Customer customer) {
+
+            ProfileInfoDto dto = new ProfileInfoDto();
+            dto.setId(customer.getId());
+            dto.setActive(customer.isActive());
+            dto.setAccountId(customer.getAccountId());
+            dto.setEmail(customer.getEmail());
+            dto.setFirstname(customer.getFirstname());
+            dto.setDateCreated(customer.getDateCreated());
+            dto.setLastname(customer.getLastname());
+            dto.setVerificationCode(customer.getVerificationCode());
+            dto.setPhone(customer.getPhone());
+
+        return dto;
+    }
+
+    private ProfileInfoDto buildProfileDtoListForShops(Shop shop) {
+
+            ProfileInfoDto dto = new ProfileInfoDto();
+            dto.setId(shop.getId());
+            dto.setActive(shop.isActive());
+            dto.setAccountId(shop.getAccountId());
+            dto.setEmail(shop.getOwnerEmail());
+            dto.setFirstname(shop.getOwnerName());
+            dto.setDateCreated(shop.getDateCreated());
+            dto.setLastname(shop.getOwnerLastname());
+            dto.setVerificationCode(shop.getVerificationCode());
+            dto.setPhone(shop.getPhone());
+
+        return dto;
+    }
+
+    private List<UnVerifiedProfileDto> buildUnVerifiedProfileDtoListForShops(List<Shop> listOfShops){
+        List<UnVerifiedProfileDto> list = new ArrayList<>();
+
+        for(Shop shop : listOfShops){
+            UnVerifiedProfileDto dto = new UnVerifiedProfileDto();
+            dto.setId(shop.getId());
+            dto.setActive(shop.isActive());
+            dto.setAccountId(shop.getAccountId());
+            dto.setEmail(shop.getOwnerEmail());
+            dto.setFirstname(shop.getOwnerName());
+            dto.setDateCreated(shop.getDateCreated());
+            dto.setLastname(shop.getOwnerLastname());
+            dto.setVerificationCode(shop.getVerificationCode());
+            dto.setPhone("To be fixed");
+            list.add(dto);
+        }
+        return list;
+    }
+
+    private List<UnVerifiedProfileDto> buildUnVerifiedProfileDtoListForCustomers(List<Customer> listOfCustomers){
+        List<UnVerifiedProfileDto> list = new ArrayList<>();
+
+        for(Customer customer : listOfCustomers){
+            UnVerifiedProfileDto dto = new UnVerifiedProfileDto();
+            dto.setId(customer.getId());
+            dto.setActive(customer.isActive());
+            dto.setAccountId(customer.getAccountId());
+            dto.setEmail(customer.getEmail());
+            dto.setFirstname(customer.getFirstname());
+            dto.setDateCreated(customer.getDateCreated());
+            dto.setLastname(customer.getLastname());
+            dto.setVerificationCode(customer.getVerificationCode());
+            dto.setPhone("To be fixed");
+            list.add(dto);
+        }
+
+        return list;
     }
 
     @Override
@@ -886,7 +996,8 @@ public class FoodOrderingService implements IFoodOrderingService {
                     response.setAccountNumber(account.getAccNumber());
                     response.setAuthenticated(true);
                     response.setSessionId(shop.getId());//TODO shopId as sessionId
-                    response.setUsername(shop.getShopName());
+                    response.setUsername(shop.getOwnerEmail());
+                    response.setShopName(shop.getShopName());
                     response.setMessage("You are are loggedIn to your store " + username + " !");
                 }
             }else {

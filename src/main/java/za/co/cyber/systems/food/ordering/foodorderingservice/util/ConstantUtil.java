@@ -65,15 +65,19 @@ public static final String LEADING_ZEROS = "100";
         DecimalFormatSymbols decimalFormatSymbols = new DecimalFormatSymbols();
         decimalFormatSymbols.setDecimalSeparator('.');
         decimalFormatSymbols.setGroupingSeparator(' ');
-        String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format(amount);
+        String strWalletBal = new DecimalFormat("0.00", decimalFormatSymbols).format(amount);
         return  strWalletBal;
     }
     public static double formatCashAmount(String amount){
         DecimalFormatSymbols decimalFormatSymbols = new DecimalFormatSymbols();
         decimalFormatSymbols.setDecimalSeparator('.');
         decimalFormatSymbols.setGroupingSeparator(' ');
+        String trimmed = amount.trim();
         //String strWalletBal = new DecimalFormat("#,##0.00", decimalFormatSymbols).format((amount));
-        return Double.parseDouble(amount);
+
+        System.out.println("Trimmed Amount: "+trimmed);
+       return Double.valueOf(amount.replaceAll("\\s", ""));
+
     }
 
 

@@ -11,6 +11,11 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDt
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,7 +92,15 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public List<PlaceOrder> findAllOrdersByStatus(String status) {
-        return mongoTemplate.find(query(where("orderStatus").is(status)),PlaceOrder.class, PLACE_ORDER_COLLECTION);
+        LocalDateTime todayStart = LocalDateTime.now();
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Format the date
+        String currentDate = todayStart.format(formatter);
+
+        Criteria criteria1 = where("orderStatus").is(status).and("checkdate").gte(currentDate);
+        return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
     @Override
@@ -98,15 +111,27 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId) {
 
-        return mongoTemplate.find(query(where("shopId").is(shopId)),PlaceOrder.class, PLACE_ORDER_COLLECTION);
+        LocalDateTime todayStart = LocalDateTime.now();
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Format the date
+        String currentDate = todayStart.format(formatter);
+
+        Criteria criteria1 = where("shopId").is(shopId).and("checkdate").is(currentDate);
+        return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
 
     }
 
     @Override
     public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId, String status) {
+        LocalDateTime todayStart = LocalDateTime.now();
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        // Format the date
+        String currentDate = todayStart.format(formatter);
 
-
-        Criteria criteria1 = where("shopId").is(shopId).and("orderStatus").is(status).and("checkdate").is(getCurrentDateFormatter(getCurrentDateTimeFormatter()));
+        Criteria criteria1 = where("shopId").is(shopId).and("orderStatus").is(status).and("checkdate").is(currentDate);
         return mongoTemplate.find(query(criteria1), PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
@@ -122,7 +147,15 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public long findOrderCountByShopId(String shopId, String orderStatus) {
-        return mongoTemplate.count(query(where("shopId").is(shopId).and("orderStatus").is("NEW")), PlaceOrder.class, PLACE_ORDER_COLLECTION);
+        // Prepare today's date at start of day and end of day
+        LocalDateTime todayStart = LocalDateTime.now();
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Format the date
+        String currentDate = todayStart.format(formatter);
+
+        return mongoTemplate.count(query(where("shopId").is(shopId).and("orderStatus").is("NEW").and("checkdate").is(currentDate)), PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
     @Override
@@ -331,6 +364,34 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         return mongoTemplate.findAll(Customer.class, CUSTOMER_COLLECTION);
     }
 
+
+    @Override
+    public List<Customer> findAllUnVerifiedCustomers() {
+        Query query = query(where("verificationCode").ne(null));
+
+
+        return mongoTemplate.find(query, Customer.class, CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public List<Shop> findAllUnVerifiedShops() {
+        Query query = query(where("verificationCode").ne(null));
+
+        return mongoTemplate.find(query, Shop.class, SHOP_COLLECTION);
+    }
+
+    @Override
+    public Customer findCustomerByEmail(String email) {
+        Query query = query(where("email").is(email));
+        return mongoTemplate.findOne(query, Customer.class, CUSTOMER_COLLECTION);
+    }
+
+    @Override
+    public Shop findShopByEmail(String email) {
+        Query query = query(where("ownerEmail").is(email));
+        return mongoTemplate.findOne(query, Shop.class, SHOP_COLLECTION);
+    }
+
     @Override
     public Customer findCustomerByFirstLastName(String firstname, String lastName) {
         Query query = query(where("firstname").is(firstname).and("lastname").is(lastName));
@@ -468,8 +529,8 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
-    public MenuItem uploadMenuItemImage(String shopId, String categoryId) {
-        MenuItem menuItem = mongoTemplate.findOne(query(where("shopId").is(shopId).and("categoryId").is(categoryId)), MenuItem.class, MENU_ITEM_COLLECTION);
+    public MenuItem uploadMenuItemImage(String shopId, String categoryId,String menuItemId) {
+        MenuItem menuItem = mongoTemplate.findOne(query(where("shopId").is(shopId).and("categoryId").is(categoryId).and("id").is(menuItemId)), MenuItem.class, MENU_ITEM_COLLECTION);
         if (menuItem != null) {
             menuItem.setIsActive(menuItem.getIsActive());
             menuItem.setDescription(menuItem.getDescription());
