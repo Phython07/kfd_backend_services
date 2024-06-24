@@ -304,6 +304,91 @@ public class FoodDeliveryController {
                     "or verification code is incorrect.", HttpStatus.OK);
         }
     }
+
+    @GetMapping("/fetch-order-history")
+    public ResponseEntity<List<OrderHistoryDto>> fetchOrderHistory(@Param("customerId") String customerId){
+        logger.info("fetching customer order history for "+customerId);
+        List<OrderHistoryDto> orderHistoryDtoList = new ArrayList<>();//foodOrderingService.getOrderHistory(customerId);
+        OrderHistoryDto dto = new OrderHistoryDto();
+
+        dto.setStoreName("MalumeNico");
+        dto.setMenuCategoryName("KOTA");
+        dto.setOrderDate("2024-06-22 17:30");
+        dto.setMenuName("Titanic Family");
+        dto.setMenuPrice("R80");
+
+        orderHistoryDtoList.add(dto);
+
+        dto = new OrderHistoryDto();
+        dto.setStoreName("MalumeNico");
+        dto.setMenuCategoryName("KOTA");
+        dto.setOrderDate("2024-06-14 23:30");
+        dto.setMenuName("Titanic Family");
+        dto.setMenuPrice("R80");
+
+        orderHistoryDtoList.add(dto);
+
+        dto = new OrderHistoryDto();
+        dto.setStoreName("MalumeNico");
+        dto.setMenuCategoryName("KOTA");
+        dto.setOrderDate("2024-06-25 11:30");
+        dto.setMenuName("Titanic Family");
+        dto.setMenuPrice("R80");
+
+        orderHistoryDtoList.add(dto);
+
+        return new ResponseEntity<>(orderHistoryDtoList, HttpStatus.OK);
+    }
+
+    @GetMapping("/fetch-order-status-details")
+    public ResponseEntity<List<OrderStatusDetailsDto>> fetchOrderStatus(@Param("customerId") String customerId){
+        logger.info("fetching customer order status for "+customerId);
+        List<OrderStatusDetailsDto> orderHistoryDtoList = new ArrayList<>(); ;//foodOrderingService.getOrderStatus(customerId);
+
+        OrderStatusDetailsDto orderStatusDto = new OrderStatusDetailsDto();
+        orderStatusDto.setOrderDate("2024-06-22 17:30");
+        orderStatusDto.setOrderNumber("12345");
+        orderStatusDto.setOrderStatus("NEW");
+        orderStatusDto.setOrderDescription("Thanks for you order");
+        orderStatusDto.setOrderMessage("We have recieved your order and are on it.");
+        orderStatusDto.setStoreName("MalumeNico");
+
+        orderHistoryDtoList.add(orderStatusDto);
+
+        orderStatusDto = new OrderStatusDetailsDto();
+        orderStatusDto.setOrderDate("2024-06-22 17:30");
+        orderStatusDto.setOrderNumber("117345");
+        orderStatusDto.setOrderStatus("IN_PROGRESS");
+        orderStatusDto.setOrderDescription("Preparing your order");
+        orderStatusDto.setOrderMessage("We have received your order and are on it.");
+        orderStatusDto.setStoreName("MalumeNico");
+
+        orderHistoryDtoList.add(orderStatusDto);
+
+
+        orderStatusDto = new OrderStatusDetailsDto();
+        orderStatusDto.setOrderDate("2024-06-22 17:30");
+        orderStatusDto.setOrderNumber("117345");
+        orderStatusDto.setOrderStatus("DELIVERING");
+        orderStatusDto.setOrderDescription("Delivering your order");
+        orderStatusDto.setOrderMessage("Your order is on the way.");
+        orderStatusDto.setStoreName("MalumeNico");
+
+        orderHistoryDtoList.add(orderStatusDto);
+
+        orderStatusDto = new OrderStatusDetailsDto();
+        orderStatusDto.setOrderDate("2024-06-22 17:30");
+        orderStatusDto.setOrderNumber("117345");
+        orderStatusDto.setOrderStatus("DELIVERED");
+        orderStatusDto.setOrderDescription("Your order have been delivered");
+        orderStatusDto.setOrderMessage("Your order have arrived.");
+        orderStatusDto.setStoreName("MalumeNico");
+
+        orderHistoryDtoList.add(orderStatusDto);
+
+
+        return new ResponseEntity<>(orderHistoryDtoList, HttpStatus.OK);
+    }
     @GetMapping("/verify-customer")
     public ResponseEntity<String> verifyCustomer(@Param("verificationCode") String verificationCode){
         Customer verifyCustomer = foodOrderingService.verifyCustomerByVerificationCode(verificationCode);

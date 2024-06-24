@@ -275,7 +275,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         placeOrder.setDate(getCurrentDateTimeFormatter());
         placeOrder.setOrderNumberRef(orderNumberRef);
         placeOrder.setOrderNumber(orderNumber);
-        placeOrder.setOrderStatus(OrderStatus.NEW);
+        placeOrder.setOrderStatus(OrderStatusEnum.NEW);
 
 
         try {
@@ -411,6 +411,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
+        //todo if status is completed do m=something
         return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
     }
 
@@ -1049,5 +1050,17 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     void SendMail(){
 
+    }
+
+    @Override
+    public List<OrderHistoryDto> getOrderHistory(String customerId) {
+        foodOrderingServiceRepository.findOrderHistory(customerId);
+        return null;
+    }
+
+    @Override
+    public List<OrderStatusDetailsDto> getOrderStatus(String customerId) {
+        foodOrderingServiceRepository.findOrderStatus(customerId);
+        return null;
     }
 }

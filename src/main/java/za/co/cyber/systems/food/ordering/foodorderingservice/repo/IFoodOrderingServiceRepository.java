@@ -1,11 +1,9 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
 
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
-import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 
@@ -131,4 +129,11 @@ public interface IFoodOrderingServiceRepository{
     List<Customer> findCustomerByStatus(String active);
 
     boolean removeAccount(String idNumber);
+
+    List<OrderHistory> findOrderHistory(String customerId);
+    List<OrderStatusDetails> findOrderStatus(String customerId);
+
+    OrderHistory createOrderHistory(OrderHistory orderHistory);
+
+    OrderStatusDetails createOrderStatusInfo(OrderStatusDetails info);
 }

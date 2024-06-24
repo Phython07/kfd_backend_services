@@ -7,15 +7,11 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,8 +19,6 @@ import static java.util.Optional.ofNullable;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
 import static org.springframework.data.mongodb.core.query.Update.update;
-import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.getCurrentDateFormatter;
-import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.getCurrentDateTimeFormatter;
 
 @Repository
 public class FoodOrderingServiceRepository implements IFoodOrderingServiceRepository {
@@ -44,6 +38,9 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String COURIER_COLLECTION = "courier";
     private static final String APP_MANAGER_COLLECTION = "appmanager";
 
+    private static final String ORDER_HISTORY_COLLECTION = "orderhistory";
+
+    private static final String ORDER_STATUS_INFO_COLLECTION = "orderstatusinfo";
 
     //private final Clock clock;
 
@@ -414,7 +411,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
-        return mongoTemplate.findAndModify(query(where("orderNumber").is(orderNumber)), update("orderStatus", OrderStatus.valueOf(status)), PlaceOrder.class, PLACE_ORDER_COLLECTION);
+        return mongoTemplate.findAndModify(query(where("orderNumber").is(orderNumber)), update("orderStatus", OrderStatusEnum.valueOf(status)), PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
 
@@ -516,6 +513,26 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
+    public List<OrderHistory> findOrderHistory(String customerId) {
+        //todo query for order history; find by userId,status=cancelled,delivered last five orders in the last month
+        //todo LocalDateTime todayStart = LocalDateTime.now();
+        //       // Define the formatter
+        //        //DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        //
+        //      // Format the date
+        //        String currentDate = todayStart.format(formatter);
+        //
+        //       //Criteria criteria1 = where("orderStatus").is(status).and("checkdate").gte(currentDate);
+
+        return mongoTemplate.find(query(where("userId").is(customerId)), OrderHistory.class, ORDER_HISTORY_COLLECTION);
+    }
+
+    @Override
+    public List<OrderStatusDetails> findOrderStatus(String customerId) {
+        return mongoTemplate.find(query(where("userId").is(customerId)), OrderStatusDetails.class, ORDER_STATUS_INFO_COLLECTION);
+    }
+
+    @Override
     public MenuItem updateMenu(MenuItem updatedMenuItem, String menuId) {
         MenuItem menuItem = mongoTemplate.findOne(query(where("id").is(menuId)), MenuItem.class, MENU_ITEM_COLLECTION);
         menuItem.setIsActive(updatedMenuItem.getIsActive());
@@ -555,7 +572,18 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
             return shop;
         }
 
- /*
+    @Override
+    public OrderHistory createOrderHistory(OrderHistory orderHistory) {
+        return mongoTemplate.save(orderHistory, ORDER_HISTORY_COLLECTION);
+
+    }
+
+    @Override
+    public OrderStatusDetails createOrderStatusInfo(OrderStatusDetails info) {
+        return mongoTemplate.save(info, ORDER_STATUS_INFO_COLLECTION);
+    }
+
+    /*
     Update currentCounterUpdate = update("currentCounter", orderManager.getCurrentCounter()).set("currentBalance", orderManager.getCurrentBalance());
 
         return mongoTemplate.findAndModify(query(where("shopId").is("").and("currentDate").is("currentDate")), currentCounterUpdate,OrderManager.class,ORDER_MANAGER_COLLECTION);

@@ -3,7 +3,6 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.model;
 import org.springframework.data.annotation.Id;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 
@@ -15,7 +14,7 @@ public class PlaceOrder {
     private String id;
     private String orderNumber;
     private String orderNumberRef;
-    private OrderStatus orderStatus;
+    private OrderStatusEnum orderStatusEnum;
     private ArrayList<String> listOfOrders;
     private List<Order> listOfOrdersObj;
     private String shopId;
@@ -50,10 +49,10 @@ public class PlaceOrder {
 
 
 
-    public PlaceOrder(String id,OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber, String paymentType) {
+    public PlaceOrder(String id, OrderStatusEnum orderStatusEnum, String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId, String categoryId, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
-        this.orderStatus = orderStatus;
+        this.orderStatusEnum = orderStatusEnum;
         this.id = id;
         this.shopId = shopId;
         this.userId = userId;
@@ -67,10 +66,10 @@ public class PlaceOrder {
         this.paymentType = paymentType;
      }
 
-    public PlaceOrder(OrderStatus orderStatus,String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId,String categoryId,String deliveryFee,String serviceFee,String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber,String paymentType) {
+    public PlaceOrder(OrderStatusEnum orderStatusEnum, String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId, String categoryId, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
-        this.orderStatus = orderStatus;
+        this.orderStatusEnum = orderStatusEnum;
         this.shopId = shopId;
         this.userId = userId;
         this.categoryId = categoryId;
@@ -83,9 +82,9 @@ public class PlaceOrder {
         this.paymentType = paymentType;
     }
 
-    public PlaceOrder(String orderNumber, OrderStatus orderStatus, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver,String deliveryFee,String serviceFee,String itemsTotal, String total,String partnerAccountNumber, String customerAccountNumber, String paymentType) {
+    public PlaceOrder(String orderNumber, OrderStatusEnum orderStatusEnum, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
-        this.orderStatus = orderStatus;
+        this.orderStatusEnum = orderStatusEnum;
         this.listOfOrders = listOfOrders;
         this.listOfOrdersObj = listOfOrdersObj;
         this.shopId = shopId;
@@ -134,12 +133,12 @@ public class PlaceOrder {
         this.listOfOrders = listOfOrders;
     }
 
-    public OrderStatus getOrderStatus() {
-        return orderStatus;
+    public OrderStatusEnum getOrderStatus() {
+        return orderStatusEnum;
     }
 
-    public void setOrderStatus(OrderStatus orderStatus) {
-        this.orderStatus = orderStatus;
+    public void setOrderStatus(OrderStatusEnum orderStatusEnum) {
+        this.orderStatusEnum = orderStatusEnum;
     }
 
     public String getShopId() {
@@ -290,7 +289,7 @@ public class PlaceOrder {
                 "id='" + id + '\'' +
                 ", orderNumber='" + orderNumber + '\'' +
                 ", orderNumberRef='" + orderNumberRef + '\'' +
-                ", orderStatus=" + orderStatus +
+                ", orderStatus=" + orderStatusEnum +
                 ", listOfOrders=" + listOfOrders +
                 ", listOfOrdersObj=" + listOfOrdersObj +
                 ", shopId='" + shopId + '\'' +

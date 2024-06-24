@@ -25,7 +25,7 @@ public class FoodOrderingServiceApplication {// implements CommandLineRunner {
 
 	public static void main(String[] args) {
 		SpringApplication.run(FoodOrderingServiceApplication.class, args);
-		System.out.println("App Running!");
+		System.out.println("App Running! "+FoodOrderingServiceApplication.class.getName());
 	}
 
 	@Bean

@@ -1,14 +1,11 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.LoginResponseDto;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.ProfileInfoDto;
-import za.co.cyber.systems.food.ordering.foodorderingservice.dto.UnVerifiedProfileDto;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
 import java.io.InputStream;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -121,4 +118,7 @@ public interface IFoodOrderingService {
     List<Customer> findActiveCstomers(String active);
 
     boolean removeAccount(String idNumber);
+
+    List<OrderHistoryDto> getOrderHistory(String customerId);
+    List<OrderStatusDetailsDto> getOrderStatus(String customerId);
 }

@@ -41,7 +41,6 @@ public class FoodDeliveryLoginController {
 
     @PostMapping(value = "/auth/customer/login",consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LoginResponseDto> authenticateCustomer(@RequestBody LoginRequestDto loginDto){
-        String test ="2 168.50";
 
         LoginResponseDto response = foodOrderingService.findCustomerByCredentials(loginDto.getUsername(), loginDto.getPassword());//ownerEmail
 
