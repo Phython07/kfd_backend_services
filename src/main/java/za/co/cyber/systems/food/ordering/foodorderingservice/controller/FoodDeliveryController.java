@@ -5,6 +5,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
+import org.bson.BsonBinarySubType;
+import org.bson.types.Binary;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -316,7 +318,8 @@ public class FoodDeliveryController {
         dto.setOrderDate("2024-06-22 17:30");
         dto.setMenuName("Titanic Family");
         dto.setMenuPrice("R80");
-
+        dto.setMenuDescription("TBD");
+        dto.setImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
         orderHistoryDtoList.add(dto);
 
         dto = new OrderHistoryDto();
@@ -325,6 +328,9 @@ public class FoodDeliveryController {
         dto.setOrderDate("2024-06-14 23:30");
         dto.setMenuName("Titanic Family");
         dto.setMenuPrice("R80");
+        dto.setMenuDescription("TBD");
+        dto.setImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
+
 
         orderHistoryDtoList.add(dto);
 
@@ -334,6 +340,8 @@ public class FoodDeliveryController {
         dto.setOrderDate("2024-06-25 11:30");
         dto.setMenuName("Titanic Family");
         dto.setMenuPrice("R80");
+        dto.setMenuDescription("TBD");
+        dto.setImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
 
         orderHistoryDtoList.add(dto);
 
@@ -346,12 +354,15 @@ public class FoodDeliveryController {
         List<OrderStatusDetailsDto> orderHistoryDtoList = new ArrayList<>(); ;//foodOrderingService.getOrderStatus(customerId);
 
         OrderStatusDetailsDto orderStatusDto = new OrderStatusDetailsDto();
-        orderStatusDto.setOrderDate("2024-06-22 17:30");
+        orderStatusDto.setStoreName("MalumeNico");
         orderStatusDto.setOrderNumber("12345");
+        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
+        orderStatusDto.setOrderDate("2024-06-22 17:30");
         orderStatusDto.setOrderStatus("NEW");
         orderStatusDto.setOrderDescription("Thanks for you order");
         orderStatusDto.setOrderMessage("We have recieved your order and are on it.");
-        orderStatusDto.setStoreName("MalumeNico");
+
+
 
         orderHistoryDtoList.add(orderStatusDto);
 
@@ -362,6 +373,9 @@ public class FoodDeliveryController {
         orderStatusDto.setOrderDescription("Preparing your order");
         orderStatusDto.setOrderMessage("We have received your order and are on it.");
         orderStatusDto.setStoreName("MalumeNico");
+
+        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
+
 
         orderHistoryDtoList.add(orderStatusDto);
 
@@ -374,6 +388,10 @@ public class FoodDeliveryController {
         orderStatusDto.setOrderMessage("Your order is on the way.");
         orderStatusDto.setStoreName("MalumeNico");
 
+        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
+
+
+
         orderHistoryDtoList.add(orderStatusDto);
 
         orderStatusDto = new OrderStatusDetailsDto();
@@ -383,6 +401,9 @@ public class FoodDeliveryController {
         orderStatusDto.setOrderDescription("Your order have been delivered");
         orderStatusDto.setOrderMessage("Your order have arrived.");
         orderStatusDto.setStoreName("MalumeNico");
+
+        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
+
 
         orderHistoryDtoList.add(orderStatusDto);
 

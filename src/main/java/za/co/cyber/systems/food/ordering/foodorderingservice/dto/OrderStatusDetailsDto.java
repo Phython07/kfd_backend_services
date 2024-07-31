@@ -1,6 +1,8 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.*;
+import org.bson.types.Binary;
 
 @Builder
 @ToString
@@ -17,9 +19,8 @@ public class OrderStatusDetailsDto {
  private String storeName;
 
  private String orderMessage;
- private String menuCategoryName;
- private String menuDescription;
- private String menuName;
- private String orderPrice;
+
+ @JsonDeserialize
+ private Binary shopImage;
 
 }
