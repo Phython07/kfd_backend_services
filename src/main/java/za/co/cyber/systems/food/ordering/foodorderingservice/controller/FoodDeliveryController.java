@@ -519,7 +519,7 @@ public class FoodDeliveryController {
             placedOrder.setOrderNumber(po.getOrderNumber());
             placedOrder.setOrderStatus(po.getOrderStatus());
             placedOrder.setDate(po.getDate());
-
+            placedOrder.setDeliveryIncluded(Boolean.valueOf(po.getCollectOrDeliver()));
             for(Order order : po.getListOfOrdersObj()) {
                 Order ord = new Order();
                 ord.setPrice(""+order.getPrice());
@@ -552,10 +552,26 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(stores, HttpStatus.OK);
     }
 
+    @GetMapping("/store-account-removal")
+    public ResponseEntity<String> removeStoreAccount(String storeOwnerId){
+
+        logger.info("removeStoreAccount  ");
+        return new ResponseEntity<>("account have been removed", HttpStatus.OK);
+    }
+
+    @GetMapping("/customer-account-removal")
+    public ResponseEntity<String> removeCustomerAccount(String customerEmail){
+        logger.info("removeCustomerAccount  ");
+        return new ResponseEntity<>("", HttpStatus.OK);
+    }
+
 
     @PutMapping("/update-placed-order/{orderNumber}/{status}")
     public ResponseEntity<PlaceOrder> findUpdatePlacedOrders(@PathVariable("orderNumber") String orderNumber, @PathVariable("status") String orderStatus){
+        logger.info("findUpdatePlacedOrders "+orderNumber+" update to status "+orderStatus);
         PlaceOrder updatedPlaceOrder = foodOrderingService.findOrdersByOrderNumberAndStatus(orderNumber,orderStatus);
+        logger.info(" UpdatePlacedOrders completed");
+
         return new ResponseEntity<>(updatedPlaceOrder, HttpStatus.OK);
     }
 

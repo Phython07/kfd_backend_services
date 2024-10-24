@@ -24,14 +24,16 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<scope>compile</scope>
+			<version>1.18.34</version>
+			<scope>provided</scope>
 		</dependency>
-		 <depvfendency>
+		 <dependency>
 			<groupId>io.vertx</groupId>
 			<artifactId>vertx-mail-client</artifactId>
 			<version>4.3.7</version>
-		</depvfendency>
+		</dependency>
 
 		<!--<dependency>
 			<groupId>org.projectlombok</groupId>

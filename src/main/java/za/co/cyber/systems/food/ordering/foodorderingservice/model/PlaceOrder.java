@@ -14,7 +14,7 @@ public class PlaceOrder {
     private String id;
     private String orderNumber;
     private String orderNumberRef;
-    private OrderStatusEnum orderStatusEnum;
+    private String orderStatus;
     private ArrayList<String> listOfOrders;
     private List<Order> listOfOrdersObj;
     private String shopId;
@@ -32,6 +32,7 @@ public class PlaceOrder {
 
 //todo addd dekivery fee and fee field
     private String deliveryFee;
+    private boolean isDeliveryIncluded;
     private String serviceFee;
 
     private String itemsTotal;
@@ -49,10 +50,10 @@ public class PlaceOrder {
 
 
 
-    public PlaceOrder(String id, OrderStatusEnum orderStatusEnum, String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId, String categoryId, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
+    public PlaceOrder(String id, String orderStatusEnum, String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId, String categoryId, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
-        this.orderStatusEnum = orderStatusEnum;
+        this.orderStatus = orderStatusEnum;
         this.id = id;
         this.shopId = shopId;
         this.userId = userId;
@@ -66,10 +67,10 @@ public class PlaceOrder {
         this.paymentType = paymentType;
      }
 
-    public PlaceOrder(OrderStatusEnum orderStatusEnum, String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId, String categoryId, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
+    public PlaceOrder(String orderStatusEnum, String orderNumber, ArrayList<String> listOfOrders, String shopId, String userId, String categoryId, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.listOfOrders = listOfOrders;
-        this.orderStatusEnum = orderStatusEnum;
+        this.orderStatus = orderStatusEnum;
         this.shopId = shopId;
         this.userId = userId;
         this.categoryId = categoryId;
@@ -82,9 +83,9 @@ public class PlaceOrder {
         this.paymentType = paymentType;
     }
 
-    public PlaceOrder(String orderNumber, OrderStatusEnum orderStatusEnum, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
+    public PlaceOrder(String orderNumber, String orderStatusEnum, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
-        this.orderStatusEnum = orderStatusEnum;
+        this.orderStatus = orderStatusEnum;
         this.listOfOrders = listOfOrders;
         this.listOfOrdersObj = listOfOrdersObj;
         this.shopId = shopId;
@@ -133,12 +134,12 @@ public class PlaceOrder {
         this.listOfOrders = listOfOrders;
     }
 
-    public OrderStatusEnum getOrderStatus() {
-        return orderStatusEnum;
+    public String getOrderStatus() {
+        return orderStatus;
     }
 
-    public void setOrderStatus(OrderStatusEnum orderStatusEnum) {
-        this.orderStatusEnum = orderStatusEnum;
+    public void setOrderStatus(String orderStatusEnum) {
+        this.orderStatus = orderStatusEnum;
     }
 
     public String getShopId() {
@@ -283,13 +284,21 @@ public class PlaceOrder {
         this.paymentType = paymentType;
     }
 
+    public boolean isDeliveryIncluded() {
+        return Boolean.getBoolean(collectOrDeliver);
+    }
+
+    public void setDeliveryIncluded(boolean deliveryIncluded) {
+        isDeliveryIncluded = deliveryIncluded;
+    }
+
     @Override
     public String toString() {
         return "PlaceOrder{" +
                 "id='" + id + '\'' +
                 ", orderNumber='" + orderNumber + '\'' +
                 ", orderNumberRef='" + orderNumberRef + '\'' +
-                ", orderStatus=" + orderStatusEnum +
+                ", orderStatus=" + orderStatus +
                 ", listOfOrders=" + listOfOrders +
                 ", listOfOrdersObj=" + listOfOrdersObj +
                 ", shopId='" + shopId + '\'' +

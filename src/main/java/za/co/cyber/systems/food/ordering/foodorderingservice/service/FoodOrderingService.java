@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.*;
@@ -275,7 +276,7 @@ public class FoodOrderingService implements IFoodOrderingService {
         placeOrder.setDate(getCurrentDateTimeFormatter());
         placeOrder.setOrderNumberRef(orderNumberRef);
         placeOrder.setOrderNumber(orderNumber);
-        placeOrder.setOrderStatus(OrderStatusEnum.NEW);
+        placeOrder.setOrderStatus(OrderStatusEnum.NEW.name());
 
 
         try {
@@ -412,6 +413,72 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
         //todo if status is completed do m=something
+
+        logger.info("findOrdersByOrderNumberAndStatus() => "+status);
+        switch(status){
+            case "NEW":
+                logger.info("Order Number: "+orderNumber+" Changed to "+status);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+            case "IN_PROGRESS":
+                logger.info("Order Number: "+orderNumber+" Changed to InProgress");
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            case "ORDER_COMPLETED":
+                //DETERMINE THE DELIVERY METHOD
+                logger.info("Order Number: "+orderNumber+" Changed to Completed");
+
+                List<PlaceOrder> orderList = foodOrderingServiceRepository.findOrdersByOrderNumber(orderNumber);
+                boolean isDeliveryIncluded = false;
+
+                for (PlaceOrder placeOrder : orderList ){
+                    isDeliveryIncluded = placeOrder.isDeliveryIncluded();
+                    logger.info(" isDeliveryIncluded: "+isDeliveryIncluded+" for order number "+orderNumber);
+                }
+
+                if(isDeliveryIncluded){
+                   status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                }else{
+                    status = OrderStatusEnum.AWAITING_CUSTOMER_COLLECTION.name();
+                }
+
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+            case "ORDER_CANCELLED":
+                logger.info("##ORDER_CANCELLED for order number "+orderNumber);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            case "AWAITING_DELIVERY_COLLECTION":
+                status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                logger.info("##AWAITING_DELIVERY_COLLECTION for order number "+orderNumber);
+
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            /*case "AWAITING_CUSTOMER_COLLECTION":
+                status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+
+
+            case "DELIVERY_IN_PROGRESS":
+                status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            case "DELIVERY_CANCELLED":
+                status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            case "DELIVERY_RECEIVED":
+                status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            case "CUSTOMER_COLLECTED":
+                status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+
+            case "ORDER_CLOSED":
+                status = OrderStatusEnum.ORDER_CLOSED.name();
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+*/
+        }
         return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
     }
 

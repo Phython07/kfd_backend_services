@@ -115,7 +115,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         // Format the date
         String currentDate = todayStart.format(formatter);
 
-        Criteria criteria1 = where("shopId").is(shopId).and("checkdate").is(currentDate);
+        Criteria criteria1 = where("shopId").is(shopId).and("checkdate").gte(currentDate);
         return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
 
     }
@@ -129,7 +129,22 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         String currentDate = todayStart.format(formatter);
 
         Criteria criteria1 = where("shopId").is(shopId).and("orderStatus").is(status).and("checkdate").is(currentDate);
-        return mongoTemplate.find(query(criteria1), PlaceOrder.class, PLACE_ORDER_COLLECTION);
+
+        if(status.equalsIgnoreCase("AWAITING_PICKUP")){
+           /* Criteria awaitingCriteria = where("orderStatus").is("AWAITING_DELIVERY_COLLECTION")
+                    .orOperator(Criteria.where("orderStatus").is("WAITING_DELIVERY_PICKUP"));*/
+            criteria1 = where("shopId").is(shopId).and("checkdate").is(currentDate).
+                    orOperator(Criteria.where("orderStatus").is("WAITING_DELIVERY_PICKUP"),
+                               Criteria.where("orderStatus").is("WAITING_CUSTOMER_PICKUP"));
+
+            Query q = new Query();
+            q.addCriteria(criteria1);
+            List<PlaceOrder> placeOrderList = mongoTemplate.find(q, PlaceOrder.class, PLACE_ORDER_COLLECTION);
+            return placeOrderList;
+
+        }
+        List<PlaceOrder> placeOrderList = mongoTemplate.find(query(criteria1), PlaceOrder.class, PLACE_ORDER_COLLECTION);
+        return placeOrderList;
     }
 
     @Override
@@ -411,7 +426,14 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
-        return mongoTemplate.findAndModify(query(where("orderNumber").is(orderNumber)), update("orderStatus", OrderStatusEnum.valueOf(status)), PlaceOrder.class, PLACE_ORDER_COLLECTION);
+        LocalDateTime todayStart = LocalDateTime.now();
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        // Format the date
+        String currentDate = todayStart.format(formatter);
+
+        return mongoTemplate.findAndModify(query(where("orderNumber").is(orderNumber).and("checkdate").is(currentDate)), update("orderStatus", OrderStatusEnum.valueOf(status)), PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
 
@@ -535,6 +557,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public MenuItem updateMenu(MenuItem updatedMenuItem, String menuId) {
         MenuItem menuItem = mongoTemplate.findOne(query(where("id").is(menuId)), MenuItem.class, MENU_ITEM_COLLECTION);
+        assert menuItem != null;
         menuItem.setIsActive(updatedMenuItem.getIsActive());
         menuItem.setDescription(updatedMenuItem.getDescription());
         menuItem.setName(updatedMenuItem.getName());
@@ -567,9 +590,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
         Update accountIdUpdate = update("accountId", updatedShop.getAccountId());
 
-        Shop shop = mongoTemplate.findAndModify(query, accountIdUpdate, Shop.class, SHOP_COLLECTION);
-
-        return shop;
+        return mongoTemplate.findAndModify(query, accountIdUpdate, Shop.class, SHOP_COLLECTION);
     }
 
     @Override

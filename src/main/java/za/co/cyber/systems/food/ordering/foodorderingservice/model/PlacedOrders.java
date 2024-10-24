@@ -11,18 +11,21 @@ public class PlacedOrders {
     @Id
     private String id;
     private String orderNumber;
-    private OrderStatusEnum orderStatusEnum;
+    private String orderStatusEnum;
      private List<Order> listOfOrders;
+
+     private boolean isDeliveryIncluded;
 
     private String date;
 
     public PlacedOrders(){}
 
-    public PlacedOrders(String orderNumber, OrderStatusEnum orderStatusEnum, List<Order> listOfOrders, String date) {
+    public PlacedOrders(String orderNumber, String orderStatusEnum, List<Order> listOfOrders, String date,boolean isDeliveryIncluded) {
         this.orderNumber = orderNumber;
         this.orderStatusEnum = orderStatusEnum;
         this.listOfOrders = listOfOrders;
         this.date = date;
+        this.isDeliveryIncluded = isDeliveryIncluded;
     }
 
     public String getId() {
@@ -41,11 +44,11 @@ public class PlacedOrders {
         this.orderNumber = orderNumber;
     }
 
-    public OrderStatusEnum getOrderStatus() {
+    public String getOrderStatus() {
         return orderStatusEnum;
     }
 
-    public void setOrderStatus(OrderStatusEnum orderStatusEnum) {
+    public void setOrderStatus(String orderStatusEnum) {
         this.orderStatusEnum = orderStatusEnum;
     }
 
@@ -69,5 +72,19 @@ public class PlacedOrders {
         this.date = date;
     }
 
+    public String getOrderStatusEnum() {
+        return orderStatusEnum;
+    }
 
+    public void setOrderStatusEnum(String orderStatusEnum) {
+        this.orderStatusEnum = orderStatusEnum;
+    }
+
+    public boolean isDeliveryIncluded() {
+        return isDeliveryIncluded;
+    }
+
+    public void setDeliveryIncluded(boolean deliveryIncluded) {
+        isDeliveryIncluded = deliveryIncluded;
+    }
 }
