@@ -41,6 +41,7 @@ public interface IFoodOrderingService {
     public Optional<Shop> findShopById(String shopId) throws ShopNotFoundException;
     public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId);
     public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId,String status);
+    public List<OrderAvailableForDeliveryDto> findAllAvailableDeliveries();
     public LoginResponseDto findShopByUsername(String username);
     public MenuItem findMenuItemById(String menuItemId);
     public long findOrderCountByShopId(String shopId,String orderStatus);

@@ -939,6 +939,48 @@ public class FoodOrderingService implements IFoodOrderingService {
         return foodOrderingServiceRepository.findAllPlacedOrdersByShopIdAndStatus(shopId,status);
     }
 
+    @Override
+    public List<OrderAvailableForDeliveryDto> findAllAvailableDeliveries() {
+        List<OrderAvailableForDeliveryDto> listOfOrdersAvailable = new ArrayList<>();
+        OrderAvailableForDeliveryDto orderAvailableForDeliveryDto = new OrderAvailableForDeliveryDto();
+        orderAvailableForDeliveryDto.setId("1211212121212");
+        orderAvailableForDeliveryDto.setOrderNumber("100-1");
+        orderAvailableForDeliveryDto.setShopLatitude("231231");
+        orderAvailableForDeliveryDto.setShopLongitude("-2131231");
+        orderAvailableForDeliveryDto.setShopDistance("12.5");
+        orderAvailableForDeliveryDto.setShopAddress("plaza");
+        orderAvailableForDeliveryDto.setDeliveryLatitude("7686878");
+        orderAvailableForDeliveryDto.setDeliveryLongitude("-988080");
+        orderAvailableForDeliveryDto.setDeliveryDistance("676876876");
+        orderAvailableForDeliveryDto.setDeliveryAddress("thamba nzhelele");
+        orderAvailableForDeliveryDto.setDeliveryRecipient("User1");
+        orderAvailableForDeliveryDto.setDeliverySender("Shop A");
+        orderAvailableForDeliveryDto.setDeliveryFee("14.00");
+
+        listOfOrdersAvailable.add(orderAvailableForDeliveryDto);
+
+        orderAvailableForDeliveryDto = new OrderAvailableForDeliveryDto();
+        orderAvailableForDeliveryDto.setId("121121217676767");
+        orderAvailableForDeliveryDto.setOrderNumber("100-17");
+        orderAvailableForDeliveryDto.setShopLatitude("87686868");
+        orderAvailableForDeliveryDto.setShopLongitude("-090789796");
+        orderAvailableForDeliveryDto.setShopDistance("12.5");
+        orderAvailableForDeliveryDto.setShopAddress("plaza");
+        orderAvailableForDeliveryDto.setDeliveryLatitude("7686878");
+        orderAvailableForDeliveryDto.setDeliveryLongitude("988080");
+        orderAvailableForDeliveryDto.setDeliveryDistance("2");
+        orderAvailableForDeliveryDto.setDeliveryAddress("siloam nzhelele ");
+        orderAvailableForDeliveryDto.setDeliveryRecipient("User14");
+        orderAvailableForDeliveryDto.setDeliverySender("Shop A");
+        orderAvailableForDeliveryDto.setDeliveryFee("18.50");
+
+        listOfOrdersAvailable.add(orderAvailableForDeliveryDto);
+
+
+
+
+        return listOfOrdersAvailable;
+    }
 
     @Override
     public LoginResponseDto findCourierByUsername(String username) {

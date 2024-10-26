@@ -482,6 +482,13 @@ public class FoodDeliveryController {
         logger.info("findAllPlacedOrdersByStatus found {0}",placedOrders.size());
         return new ResponseEntity<>(placedOrders, HttpStatus.OK);
     }
+    @GetMapping("/view/available/deliveries")
+    public ResponseEntity<List<OrderAvailableForDeliveryDto>> findAllAvailableDeliveries(){
+
+        List<OrderAvailableForDeliveryDto> listOfAllAvailableDeliveries = foodOrderingService.findAllAvailableDeliveries();
+        logger.info("findAllAvailableDeliveries found {0}",listOfAllAvailableDeliveries.size());
+        return new ResponseEntity<>(listOfAllAvailableDeliveries, HttpStatus.OK);
+    }
 
     @PostMapping("/upload-menu-item-image/{shopId}/{categoryId}/{menuItemId}")
     public ResponseEntity<MenuItem> uploadMenuItemImage(@PathVariable("shopId") String shopId, @PathVariable("categoryId") String categoryId,@PathVariable("menuItemId") String menuItemId,@RequestPart("image") MultipartFile image){

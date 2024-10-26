@@ -135,7 +135,8 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
                     .orOperator(Criteria.where("orderStatus").is("WAITING_DELIVERY_PICKUP"));*/
             criteria1 = where("shopId").is(shopId).and("checkdate").is(currentDate).
                     orOperator(Criteria.where("orderStatus").is("WAITING_DELIVERY_PICKUP"),
-                               Criteria.where("orderStatus").is("WAITING_CUSTOMER_PICKUP"));
+                               Criteria.where("orderStatus").is("WAITING_CUSTOMER_PICKUP"),
+                               Criteria.where("orderStatus").is("DELIVERY_IN_PROGRESS"));
 
             Query q = new Query();
             q.addCriteria(criteria1);
