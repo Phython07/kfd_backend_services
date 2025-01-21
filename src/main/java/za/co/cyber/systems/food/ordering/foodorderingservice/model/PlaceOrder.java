@@ -30,7 +30,7 @@ public class PlaceOrder {
 
     private String collectOrDeliver;
 
-//todo addd dekivery fee and fee field
+//todo addd delivery fee and fee field
     private String deliveryFee;
     private boolean isDeliveryIncluded;
     private String serviceFee;

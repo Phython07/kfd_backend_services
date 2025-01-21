@@ -20,8 +20,13 @@ public interface IFoodOrderingService {
     public List<Shop> findAllShop();
     public MenuItem updateMenu(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData);
     public MenuItem updateMenuImage(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData);
+
+    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, String date);
+
     public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
     public List<PlaceOrder> findAllOrdersByStatus(String status);
+    public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status);
+
     public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException;
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
 
@@ -41,7 +46,7 @@ public interface IFoodOrderingService {
     public Optional<Shop> findShopById(String shopId) throws ShopNotFoundException;
     public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId);
     public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId,String status);
-    public List<OrderAvailableForDeliveryDto> findAllAvailableDeliveries();
+    public List<OrderAvailableForDeliveryDto> findAllAvailableDeliveries() throws ShopNotFoundException;
     public LoginResponseDto findShopByUsername(String username);
     public MenuItem findMenuItemById(String menuItemId);
     public long findOrderCountByShopId(String shopId,String orderStatus);
@@ -122,4 +127,7 @@ public interface IFoodOrderingService {
 
     List<OrderHistoryDto> getOrderHistory(String customerId);
     List<OrderStatusDetailsDto> getOrderStatus(String customerId);
-}
+
+     OrderHistory createOrderHistory(OrderHistory orderHistory);
+
+    }

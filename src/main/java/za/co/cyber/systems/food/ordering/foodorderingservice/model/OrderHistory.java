@@ -13,12 +13,10 @@ public class OrderHistory {
 
     @Id
     private String id;
-
-    private String shopId;
-    private String userId;
-    private String categoryId;
     private String date;
     private String checkdate;
-    private String  errorMessage;
+    private String userId;
     private String orderStatus;
+    private String  errorMessage;
+    private PlaceOrder placeOrder;
 }

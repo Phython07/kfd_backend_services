@@ -2,6 +2,7 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,17 +29,24 @@ public interface IFoodOrderingServiceRepository{
     public Optional<MenuItem> findMenuById(String menuId);
     public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
     public List<PlaceOrder> findAllOrdersByStatus(String status);
+
+    public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status);
+
     public PlaceOrder placeOrder(PlaceOrder placeOrder);
 
     public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId);
     public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId,String status);
-
+    public List<PlaceOrder> findOrdersWaitingDelivery();
     public MenuItem findMenuItemNameById(String menuItemId) ;
 
     public List<MenuItem> findAllMenu();
     public List<Shop> findAllShop();
 
     public Order saveOrder(Order order);
+
+    public OrderHistory saveOrderHistory(OrderHistory orderHistory);
+
+    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, String date);
 
     public MenuItem updateMenu(MenuItem updateMenuItem, String name);
 

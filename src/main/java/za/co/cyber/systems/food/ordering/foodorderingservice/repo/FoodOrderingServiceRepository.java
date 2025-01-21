@@ -10,11 +10,16 @@ import org.springframework.stereotype.Repository;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import static com.mongodb.client.model.Filters.gte;
 import static java.util.Optional.ofNullable;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
@@ -31,6 +36,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String CUSTOMER_OWNER_COLLECTION = "customerowner";
     private static final String SUB_MENU_COLLECTION = "submenu";
     private static final String ORDER_COLLECTION = "order";
+
     private static final String PLACE_ORDER_COLLECTION = "placeorder";
     private static final String ORDER_MANAGER_COLLECTION = "ordermanager";
     private static final String ACCOUNT_COLLECTION = "account";
@@ -91,13 +97,27 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public List<PlaceOrder> findAllOrdersByStatus(String status) {
         LocalDateTime todayStart = LocalDateTime.now();
         // Define the formatter
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         // Format the date
         String currentDate = todayStart.format(formatter);
 
-        Criteria criteria1 = where("orderStatus").is(status).and("checkdate").gte(currentDate);
+        Criteria criteria1 = where("orderStatus").is(status).and("checkdate").is(currentDate);
         return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
+    }
+
+    @Override
+    public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status) {
+        LocalDateTime todayStart = LocalDateTime.now();
+        LocalDateTime thirtyDaysAgo = todayStart.minus(30, ChronoUnit.DAYS);
+        // Define the formatter
+         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+         // Format the date
+        String currentDate = todayStart.format(formatter);
+        String pastDate = thirtyDaysAgo.format(formatter);
+        Criteria criteria1 = Criteria.where("orderStatus").is(status).and("checkdate").gte(pastDate);
+        Query query = new Query(criteria1);
+        return mongoTemplate.find(query, PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
     @Override
@@ -105,26 +125,37 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         return mongoTemplate.save(placeOrder, PLACE_ORDER_COLLECTION);
     }
 
-    @Override
-    public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId) {
 
+    private String getCurrentDate(){
         LocalDateTime todayStart = LocalDateTime.now();
         // Define the formatter
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         // Format the date
         String currentDate = todayStart.format(formatter);
 
-        Criteria criteria1 = where("shopId").is(shopId).and("checkdate").gte(currentDate);
+        return currentDate;
+    }
+    @Override
+    public List<PlaceOrder> findAllPlacedOrdersByShopId(String shopId) {
+
+        Criteria criteria1 = where("shopId").is(shopId).and("checkdate").gte(getCurrentDate());
         return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
 
+    }
+
+    @Override
+    public List<PlaceOrder> findOrdersWaitingDelivery() {
+        //todo disply orders by radius
+        Criteria criteria1 = where("checkdate").gte(getCurrentDate()).and("orderStatus").is("WAITING_DELIVERY_PICKUP");
+        return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
     @Override
     public List<PlaceOrder> findAllPlacedOrdersByShopIdAndStatus(String shopId, String status) {
         LocalDateTime todayStart = LocalDateTime.now();
         // Define the formatter
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         // Format the date
         String currentDate = todayStart.format(formatter);
 
@@ -163,7 +194,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         // Prepare today's date at start of day and end of day
         LocalDateTime todayStart = LocalDateTime.now();
         // Define the formatter
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         // Format the date
         String currentDate = todayStart.format(formatter);
@@ -429,7 +460,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
         LocalDateTime todayStart = LocalDateTime.now();
         // Define the formatter
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         // Format the date
         String currentDate = todayStart.format(formatter);
@@ -482,6 +513,10 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         return mongoTemplate.save(order, ORDER_COLLECTION);
     }
 
+    @Override
+    public OrderHistory saveOrderHistory(OrderHistory orderHistory) {
+        return mongoTemplate.save(orderHistory, ORDER_HISTORY_COLLECTION);
+    }
 
     @Override
     public Optional<MenuItem> findMenuByName(String menuName) {
@@ -537,17 +572,19 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     @Override
     public List<OrderHistory> findOrderHistory(String customerId) {
-        //todo query for order history; find by userId,status=cancelled,delivered last five orders in the last month
-        //todo LocalDateTime todayStart = LocalDateTime.now();
-        //       // Define the formatter
-        //        //DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        //
-        //      // Format the date
-        //        String currentDate = todayStart.format(formatter);
-        //
-        //       //Criteria criteria1 = where("orderStatus").is(status).and("checkdate").gte(currentDate);
+        LocalDateTime todayStart = LocalDateTime.now();
+        LocalDateTime thirtyDaysAgo = todayStart.minus(30, ChronoUnit.DAYS);
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        // Format the date
+        String currentDate = todayStart.format(formatter);
+        String pastDate = thirtyDaysAgo.format(formatter);
+        Criteria criteria1 = Criteria.where("userId").is(customerId).and("checkdate").gte(pastDate)
+                                      .and("orderStatus").is("ORDER_COMPLETED_FINAL");
+        Query query = new Query(criteria1);
 
-        return mongoTemplate.find(query(where("userId").is(customerId)), OrderHistory.class, ORDER_HISTORY_COLLECTION);
+        return mongoTemplate.find(query, OrderHistory.class, ORDER_HISTORY_COLLECTION);
+
     }
 
     @Override
@@ -592,6 +629,15 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         Update accountIdUpdate = update("accountId", updatedShop.getAccountId());
 
         return mongoTemplate.findAndModify(query, accountIdUpdate, Shop.class, SHOP_COLLECTION);
+    }
+
+    @Override
+    public PlaceOrder updatePlacedOrder(String orderStatus, String id, String date) {
+        Query query = query(where("id").is(id).and("checkdate").is(date));
+
+        Update accountIdUpdate = update("orderStatus", orderStatus);
+
+        return mongoTemplate.findAndModify(query, accountIdUpdate, PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
     @Override

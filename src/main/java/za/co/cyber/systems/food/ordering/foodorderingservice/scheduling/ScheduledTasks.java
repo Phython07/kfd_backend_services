@@ -4,9 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.OrderHistoryDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.UnVerifiedProfileDto;
-import za.co.cyber.systems.food.ordering.foodorderingservice.model.Customer;
-import za.co.cyber.systems.food.ordering.foodorderingservice.model.Shop;
+import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.service.FoodOrderingService;
 
 import java.text.SimpleDateFormat;
@@ -65,6 +65,34 @@ public class ScheduledTasks {
            Shop shop = foodOrderingService.findVerificationCodeByShopName(unVerifiedProfileDtoPartner.getVerificationCode());
                foodOrderingService.verifyStore(shop);
                logger.info("shop "+shop.getShopName() +"verified successfully!");
+        }
+    }
+
+    @Scheduled(fixedRate = 60000)
+    public void createOrderHistory() throws InterruptedException {
+        logger.debug("createOrderHistory {}"+ dateFormat.format(new Date()));
+        OrderHistory orderHistory;
+
+        // find orders with completed status
+        List<PlaceOrder> listOfCompletedOrders = foodOrderingService.findAllLastThirtyOrdersByStatus(OrderStatusEnum.ORDER_COMPLETED.name());
+
+        logger.debug("number of orders: "+listOfCompletedOrders.size());
+
+        for(PlaceOrder placeOrder : listOfCompletedOrders){
+
+            orderHistory = OrderHistory.builder()
+                    .userId(placeOrder.getUserId())
+                    .date(placeOrder.getDate())
+                    .checkdate(placeOrder.getCheckdate())
+                    .orderStatus(OrderStatusEnum.ORDER_COMPLETED_FINAL.name())
+                    .placeOrder(placeOrder).build();
+
+            //create history record
+           OrderHistory newOrderHistory = foodOrderingService.createOrderHistory(orderHistory);
+
+            if(newOrderHistory != null) {
+                foodOrderingService.updatePlacedOrder(OrderStatusEnum.ORDER_COMPLETED_FINAL.name(), placeOrder.getId(), placeOrder.getCheckdate());
+            }
         }
     }
 

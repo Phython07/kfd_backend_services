@@ -24,6 +24,7 @@ public class Courier {
     private String dateExpired;
     private String secret;
     private String passportNo;
+    private String idNumber;
     private boolean isForeign;
     private boolean isActive;
     private String verificationCode;

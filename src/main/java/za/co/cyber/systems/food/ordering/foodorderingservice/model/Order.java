@@ -9,21 +9,22 @@ public class Order {
     private String quantity;
     private String price;
     private String menuItemId;
-
     private String menuCategoryName;
+    private String menuCategoryId;
     private String menuItemName;
     private String menuItemDescription;
 
 
     public Order(){}
 
-    public Order(String quantity, String price, String menuItemId, String menuCategoryName, String menuItemName, String menuItemDescription) {
+    public Order(String quantity, String price, String menuItemId, String menuCategoryName, String menuItemName, String menuItemDescription,String menuCategoryId) {
         this.quantity = quantity;
         this.price = price;
         this.menuItemId = menuItemId;
         this.menuCategoryName = menuCategoryName;
         this.menuItemName = menuItemName;
         this.menuItemDescription = menuItemDescription;
+        this.menuCategoryId = menuCategoryId;
     }
 
     public String getMenuCategoryName() {
@@ -84,5 +85,11 @@ public class Order {
         this.menuItemId = menuItemId;
     }
 
+    public String getMenuCategoryId() {
+        return menuCategoryId;
+    }
 
+    public void setMenuCategoryId(String menuCategoryId) {
+        this.menuCategoryId = menuCategoryId;
+    }
 }

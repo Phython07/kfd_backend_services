@@ -308,43 +308,10 @@ public class FoodDeliveryController {
         }
     }
 
-    @GetMapping("/fetch-order-history")
-    public ResponseEntity<List<OrderHistoryDto>> fetchOrderHistory(@Param("customerId") String customerId){
+    @GetMapping("/fetch-order-history/{customerId}")
+    public ResponseEntity<List<OrderHistoryDto>> fetchOrderHistory(@PathVariable("customerId") String customerId){
         logger.info("fetching customer order history for "+customerId);
-        List<OrderHistoryDto> orderHistoryDtoList = new ArrayList<>();//foodOrderingService.getOrderHistory(customerId);
-        OrderHistoryDto dto = new OrderHistoryDto();
-
-        dto.setStoreName("MalumeNico");
-        dto.setMenuCategoryName("KOTA");
-        dto.setOrderDate("2024-06-22 17:30");
-        dto.setMenuName("Titanic Family");
-        dto.setMenuPrice("R80");
-        dto.setMenuDescription("TBD");
-        dto.setImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-        orderHistoryDtoList.add(dto);
-
-        dto = new OrderHistoryDto();
-        dto.setStoreName("MalumeNico");
-        dto.setMenuCategoryName("KOTA");
-        dto.setOrderDate("2024-06-14 23:30");
-        dto.setMenuName("Titanic Family");
-        dto.setMenuPrice("R80");
-        dto.setMenuDescription("TBD");
-        dto.setImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-
-
-        orderHistoryDtoList.add(dto);
-
-        dto = new OrderHistoryDto();
-        dto.setStoreName("MalumeNico");
-        dto.setMenuCategoryName("KOTA");
-        dto.setOrderDate("2024-06-25 11:30");
-        dto.setMenuName("Titanic Family");
-        dto.setMenuPrice("R80");
-        dto.setMenuDescription("TBD");
-        dto.setImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-
-        orderHistoryDtoList.add(dto);
+        List<OrderHistoryDto> orderHistoryDtoList = foodOrderingService.getOrderHistory(customerId);
 
         return new ResponseEntity<>(orderHistoryDtoList, HttpStatus.OK);
     }
@@ -352,61 +319,21 @@ public class FoodDeliveryController {
     @GetMapping("/fetch-order-status-details")
     public ResponseEntity<List<OrderStatusDetailsDto>> fetchOrderStatus(@Param("customerId") String customerId){
         logger.info("fetching customer order status for "+customerId);
-        List<OrderStatusDetailsDto> orderHistoryDtoList = new ArrayList<>(); ;//foodOrderingService.getOrderStatus(customerId);
+        List<OrderStatusDetailsDto> orderHistoryDtoList = foodOrderingService.getOrderStatus(customerId);
 
-        OrderStatusDetailsDto orderStatusDto = new OrderStatusDetailsDto();
-        orderStatusDto.setStoreName("MalumeNico");
-        orderStatusDto.setOrderNumber("12345");
-        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-        orderStatusDto.setOrderDate("2024-06-22 17:30");
-        orderStatusDto.setOrderStatus("NEW");
-        orderStatusDto.setOrderDescription("Thanks for you order");
-        orderStatusDto.setOrderMessage("We have recieved your order and are on it.");
+//        OrderStatusDetailsDto orderStatusDto = new OrderStatusDetailsDto();
+//        orderStatusDto.setStoreName("MalumeNico");
+//        orderStatusDto.setOrderNumber("12345");
+//        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
+//        orderStatusDto.setOrderDate("2024-06-22 17:30");
+//        orderStatusDto.setOrderStatus("NEW");
+//        orderStatusDto.setOrderDescription("Thanks for you order");
+//        orderStatusDto.setOrderMessage("We have recieved your order and are on it.");
+//
+//
+//
+//        orderHistoryDtoList.add(orderStatusDto);
 
-
-
-        orderHistoryDtoList.add(orderStatusDto);
-
-        orderStatusDto = new OrderStatusDetailsDto();
-        orderStatusDto.setOrderDate("2024-06-22 17:30");
-        orderStatusDto.setOrderNumber("117345");
-        orderStatusDto.setOrderStatus("IN_PROGRESS");
-        orderStatusDto.setOrderDescription("Preparing your order");
-        orderStatusDto.setOrderMessage("We have received your order and are on it.");
-        orderStatusDto.setStoreName("MalumeNico");
-
-        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-
-
-        orderHistoryDtoList.add(orderStatusDto);
-
-
-        orderStatusDto = new OrderStatusDetailsDto();
-        orderStatusDto.setOrderDate("2024-06-22 17:30");
-        orderStatusDto.setOrderNumber("117345");
-        orderStatusDto.setOrderStatus("DELIVERING");
-        orderStatusDto.setOrderDescription("Delivering your order");
-        orderStatusDto.setOrderMessage("Your order is on the way.");
-        orderStatusDto.setStoreName("MalumeNico");
-
-        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-
-
-
-        orderHistoryDtoList.add(orderStatusDto);
-
-        orderStatusDto = new OrderStatusDetailsDto();
-        orderStatusDto.setOrderDate("2024-06-22 17:30");
-        orderStatusDto.setOrderNumber("117345");
-        orderStatusDto.setOrderStatus("DELIVERED");
-        orderStatusDto.setOrderDescription("Your order have been delivered");
-        orderStatusDto.setOrderMessage("Your order have arrived.");
-        orderStatusDto.setStoreName("MalumeNico");
-
-        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-
-
-        orderHistoryDtoList.add(orderStatusDto);
 
 
         return new ResponseEntity<>(orderHistoryDtoList, HttpStatus.OK);
@@ -450,14 +377,14 @@ public class FoodDeliveryController {
     @GetMapping("/view-place-order")
     public ResponseEntity<List<PlaceOrder>> findAllPlacedOrders(){
         List<PlaceOrder> orderList = foodOrderingService.findAllOrdersByStatus("NEW");
-        logger.info("findAllPlacedOrders found {0}",orderList.size());
+        logger.info("findAllPlacedOrders found "+orderList.size());
         return new ResponseEntity<>(orderList, HttpStatus.OK);
     }
 
     @GetMapping("/view-placed-order/{status}")
     public ResponseEntity<List<PlaceOrder>> findAllPlacedOrdersByStatus(@PathVariable("status") String orderStatus){
         List<PlaceOrder> orderList = foodOrderingService.findAllOrdersByStatus(orderStatus);
-        logger.info("findAllPlacedOrdersByStatus found {0}",orderList.size());
+        logger.info("findAllPlacedOrdersByStatus found "+orderList.size());
         return new ResponseEntity<>(orderList, HttpStatus.OK);
     }
 
@@ -483,7 +410,7 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(placedOrders, HttpStatus.OK);
     }
     @GetMapping("/view/available/deliveries")
-    public ResponseEntity<List<OrderAvailableForDeliveryDto>> findAllAvailableDeliveries(){
+    public ResponseEntity<List<OrderAvailableForDeliveryDto>> findAllAvailableDeliveries() throws ShopNotFoundException {
 
         List<OrderAvailableForDeliveryDto> listOfAllAvailableDeliveries = foodOrderingService.findAllAvailableDeliveries();
         logger.info("findAllAvailableDeliveries found {0}",listOfAllAvailableDeliveries.size());
@@ -761,12 +688,12 @@ public class FoodDeliveryController {
 
         try {
             newlyplacedOrder = foodOrderingService.placeOrder(placeOrder);
-            logger.info("**** new place order  {0}" + newlyplacedOrder);
+            logger.info("**** new placed order  " + newlyplacedOrder);
         } catch (FailedToPlaceOrderException e) {
-            logger.info("new place order  {0}" + newlyplacedOrder.getErrorMessage());
+            logger.info("fail to place order  " + newlyplacedOrder.getErrorMessage());
             return new ResponseEntity<>(new PlaceOrder(e.getMessage()),HttpStatus.OK);
         }
-        logger.info("new place order  {0}" + newlyplacedOrder);
+        logger.info("new place order " + newlyplacedOrder);
         return new ResponseEntity<>(newlyplacedOrder,HttpStatus.OK);
     }
 

@@ -65,7 +65,12 @@ public class FoodOrderingService implements IFoodOrderingService {
         return null;
     }
 
-    public MenuItem uploadMenuItemImage(String shopId, String categoryId,String menuItemId, MultipartFile image){
+    @Override
+    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, String date) {
+        return foodOrderingServiceRepository.updatePlacedOrder(orderStatus,orderNumber,date);
+    }
+
+    public MenuItem uploadMenuItemImage(String shopId, String categoryId, String menuItemId, MultipartFile image){
         MenuItem menuItem;
         try {
 
@@ -271,7 +276,6 @@ public class FoodOrderingService implements IFoodOrderingService {
             foodOrderingServiceRepository.saveOrderManager(orderManager);
             logger.info("**** saveOrderManager Success  *****" );
         }
-        LocalDateTime orderDate = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
 
         placeOrder.setDate(getCurrentDateTimeFormatter());
         placeOrder.setOrderNumberRef(orderNumberRef);
@@ -423,6 +427,10 @@ public class FoodOrderingService implements IFoodOrderingService {
                 logger.info("Order Number: "+orderNumber+" Changed to InProgress");
                 return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
 
+            case "DELIVERY_ACCEPTED" :
+                logger.info("Order Number: "+orderNumber+" Changed to Delivery accepted");
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,"WAITING_DELIVERY_PICKUP");
+
             case "ORDER_COMPLETED":
                 //DETERMINE THE DELIVERY METHOD
                 logger.info("Order Number: "+orderNumber+" Changed to Completed");
@@ -488,6 +496,27 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         return listOfShops.get();
     }
+
+    public String getShopName(String shopId){
+
+        try {
+           return foodOrderingServiceRepository.findShopById(shopId).get().getShopName();
+        } catch (ShopNotFoundException e) {
+            //throw new RuntimeException(e);
+            return "N/A";
+        }
+
+    }
+
+    public Binary getShopImage(String categoryId){
+
+       MenuCategory menuCategory = foodOrderingServiceRepository.findMenuCategoryById(categoryId);
+       if(menuCategory != null){
+           return menuCategory.getImage();
+       }
+       return null;
+    }
+
     @Override
     public void verifyStore(Shop verifyShop){
         verifyShop.setActive(true);
@@ -538,6 +567,11 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public List<PlaceOrder> findAllOrdersByStatus(String status) {
         return foodOrderingServiceRepository.findAllOrdersByStatus(status);
+    }
+
+    @Override
+    public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status) {
+        return foodOrderingServiceRepository.findAllLastThirtyOrdersByStatus(status);
     }
 
     @Override
@@ -940,43 +974,36 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public List<OrderAvailableForDeliveryDto> findAllAvailableDeliveries() {
+    public List<OrderAvailableForDeliveryDto> findAllAvailableDeliveries() throws ShopNotFoundException {
+
+
+        List<PlaceOrder> pendingOrders = foodOrderingServiceRepository.findOrdersWaitingDelivery();
         List<OrderAvailableForDeliveryDto> listOfOrdersAvailable = new ArrayList<>();
-        OrderAvailableForDeliveryDto orderAvailableForDeliveryDto = new OrderAvailableForDeliveryDto();
-        orderAvailableForDeliveryDto.setId("1211212121212");
-        orderAvailableForDeliveryDto.setOrderNumber("100-1");
-        orderAvailableForDeliveryDto.setShopLatitude("231231");
-        orderAvailableForDeliveryDto.setShopLongitude("-2131231");
-        orderAvailableForDeliveryDto.setShopDistance("12.5");
-        orderAvailableForDeliveryDto.setShopAddress("plaza");
-        orderAvailableForDeliveryDto.setDeliveryLatitude("7686878");
-        orderAvailableForDeliveryDto.setDeliveryLongitude("-988080");
-        orderAvailableForDeliveryDto.setDeliveryDistance("676876876");
-        orderAvailableForDeliveryDto.setDeliveryAddress("thamba nzhelele");
-        orderAvailableForDeliveryDto.setDeliveryRecipient("User1");
-        orderAvailableForDeliveryDto.setDeliverySender("Shop A");
-        orderAvailableForDeliveryDto.setDeliveryFee("14.00");
+        OrderAvailableForDeliveryDto orderAvailableForDeliveryDto = null;
+        Customer customer = null;
+        Optional<Shop> shopOptional = null;
+        for(PlaceOrder eachPendingOrder : pendingOrders){
+            customer = foodOrderingServiceRepository.findCustomerById(eachPendingOrder.getUserId());
+            shopOptional = foodOrderingServiceRepository.findShopById(eachPendingOrder.getShopId());//to find shop info
+            orderAvailableForDeliveryDto = new OrderAvailableForDeliveryDto();
 
-        listOfOrdersAvailable.add(orderAvailableForDeliveryDto);
+            orderAvailableForDeliveryDto.setId(eachPendingOrder.getId());
+            orderAvailableForDeliveryDto.setOrderNumber(eachPendingOrder.getOrderNumber());
+            orderAvailableForDeliveryDto.setShopLatitude(shopOptional.get().getLat());
+            orderAvailableForDeliveryDto.setShopLongitude(shopOptional.get().getLon());
+            orderAvailableForDeliveryDto.setShopDistance("Pending");
+            orderAvailableForDeliveryDto.setShopAddress(shopOptional.get().getCoordinatesAddress());
+            orderAvailableForDeliveryDto.setDeliveryLatitude(eachPendingOrder.getLatitude());
+            orderAvailableForDeliveryDto.setDeliveryLongitude(eachPendingOrder.getLongitude());
+            orderAvailableForDeliveryDto.setDeliveryDistance("N/A");
+            orderAvailableForDeliveryDto.setDeliveryAddress(eachPendingOrder.getDeliveryAddress());
 
-        orderAvailableForDeliveryDto = new OrderAvailableForDeliveryDto();
-        orderAvailableForDeliveryDto.setId("121121217676767");
-        orderAvailableForDeliveryDto.setOrderNumber("100-17");
-        orderAvailableForDeliveryDto.setShopLatitude("87686868");
-        orderAvailableForDeliveryDto.setShopLongitude("-090789796");
-        orderAvailableForDeliveryDto.setShopDistance("12.5");
-        orderAvailableForDeliveryDto.setShopAddress("plaza");
-        orderAvailableForDeliveryDto.setDeliveryLatitude("7686878");
-        orderAvailableForDeliveryDto.setDeliveryLongitude("988080");
-        orderAvailableForDeliveryDto.setDeliveryDistance("2");
-        orderAvailableForDeliveryDto.setDeliveryAddress("siloam nzhelele ");
-        orderAvailableForDeliveryDto.setDeliveryRecipient("User14");
-        orderAvailableForDeliveryDto.setDeliverySender("Shop A");
-        orderAvailableForDeliveryDto.setDeliveryFee("18.50");
+            orderAvailableForDeliveryDto.setDeliveryRecipient(customer.getFirstname() + " "+ customer.getLastname());
+            orderAvailableForDeliveryDto.setDeliverySender(shopOptional.get().getShopName());
+            orderAvailableForDeliveryDto.setDeliveryFee(eachPendingOrder.getDeliveryFee());
 
-        listOfOrdersAvailable.add(orderAvailableForDeliveryDto);
-
-
+            listOfOrdersAvailable.add(orderAvailableForDeliveryDto);
+        }
 
 
         return listOfOrdersAvailable;
@@ -1163,13 +1190,70 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public List<OrderHistoryDto> getOrderHistory(String customerId) {
-        foodOrderingServiceRepository.findOrderHistory(customerId);
-        return null;
+
+        List<OrderHistory> orderHistoryList = foodOrderingServiceRepository.findOrderHistory(customerId);
+
+        OrderHistoryDto orderHistoryDto = null;
+        List<OrderHistoryDto> orderHistoryDtoList = new ArrayList<>();
+//todo here
+        for(OrderHistory orderHistory : orderHistoryList){
+            orderHistoryDto = new OrderHistoryDto();
+
+            orderHistoryDto.setId(orderHistory.getId());
+            orderHistoryDto.setOrderDate(orderHistory.getPlaceOrder().getDate());
+            orderHistoryDto.setStoreName(getShopName(orderHistory.getPlaceOrder().getShopId()));
+
+            MenuItem menuItem = null;
+            MenuCategory menuCategory = null;
+
+            for(Order order : orderHistory.getPlaceOrder().getListOfOrdersObj()){
+                menuItem = findMenuItemById(order.getMenuItemId());
+                menuCategory = findMenuCategoryById(menuItem.getCategoryId());
+
+                orderHistoryDto.setMenuCategoryNames(menuCategory.getName());
+                orderHistoryDto.setMenuDescriptions((menuItem.getDescription()));
+                orderHistoryDto.setMenuNames(menuItem.getName());
+                orderHistoryDto.setImage(menuItem.getImage());
+            }
+
+
+            orderHistoryDto.setUserId(orderHistory.getUserId());
+            orderHistoryDto.setTotalMenuPrice(orderHistory.getPlaceOrder().getTotal());
+            //todo might have to remove below obj from the payload
+            orderHistoryDto.setPlaceOrder(orderHistory.getPlaceOrder());
+            orderHistoryDto.setImage(getShopImage(orderHistory.getPlaceOrder().getCategoryId()));
+
+
+            orderHistoryDtoList.add(orderHistoryDto);
+        }
+
+        return orderHistoryDtoList;
     }
 
     @Override
     public List<OrderStatusDetailsDto> getOrderStatus(String customerId) {
         foodOrderingServiceRepository.findOrderStatus(customerId);
         return null;
+    }
+
+    @Override
+    public OrderHistory createOrderHistory(OrderHistory orderHistory) {
+        return foodOrderingServiceRepository.saveOrderHistory(orderHistory);
+    }
+
+    private String getCategoryMenuName(String catId){
+        MenuCategory menuCategory = findMenuCategoryById(catId);
+        if(menuCategory != null){
+            return menuCategory.getName();
+        }
+        return "default name";
+    }
+
+    private MenuItem getMenuItem(String menuItemId){
+        MenuItem menuItem =  findMenuItemById(menuItemId);
+        if(menuItem!=null){
+            return menuItem;
+        }
+        return menuItem;
     }
 }
