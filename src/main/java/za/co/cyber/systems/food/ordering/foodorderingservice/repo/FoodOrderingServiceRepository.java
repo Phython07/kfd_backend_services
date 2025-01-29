@@ -107,6 +107,24 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
+    public List<PlaceOrder> findAllOrdersByCustomerId(String customerId) {
+        LocalDateTime todayStart = LocalDateTime.now();
+        // Define the formatter
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        // Format the date
+        String currentDate = todayStart.format(formatter);
+//gte("checkdate").is(currentDate)
+        Criteria criteria1 = where("userId").is(customerId).and("orderStatus")
+                .nin("ORDER_COMPLETED_FINAL")
+                .and("checkdate").gte(currentDate);
+        return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
+    }
+
+
+
+
+    @Override
     public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status) {
         LocalDateTime todayStart = LocalDateTime.now();
         LocalDateTime thirtyDaysAgo = todayStart.minus(30, ChronoUnit.DAYS);
@@ -587,6 +605,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     }
 
+
     @Override
     public List<OrderStatusDetails> findOrderStatus(String customerId) {
         return mongoTemplate.find(query(where("userId").is(customerId)), OrderStatusDetails.class, ORDER_STATUS_INFO_COLLECTION);
@@ -603,6 +622,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         menuItem.setPrice(updatedMenuItem.getPrice());
         menuItem.setCategoryId(updatedMenuItem.getCategoryId());
         menuItem.setShopId(updatedMenuItem.getShopId());
+
         return mongoTemplate.save(menuItem, MENU_ITEM_COLLECTION);
     }
 

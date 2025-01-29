@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 import za.co.cyber.systems.food.ordering.foodorderingservice.dto.*;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.FailedToPlaceOrderException;
@@ -1231,9 +1232,32 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public List<OrderStatusDetailsDto> getOrderStatus(String customerId) {
-        foodOrderingServiceRepository.findOrderStatus(customerId);
-        return null;
+    public List<OrderStatusDetailsDto>  getOrderStatus(String customerId) {
+        List<PlaceOrder> placeOrderList = foodOrderingServiceRepository.findAllOrdersByCustomerId(customerId);
+        List<OrderStatusDetailsDto> orderStatusDetailsDtos = new ArrayList<>();
+        OrderStatusDetailsDto orderStatusDto = null;
+
+
+        for(PlaceOrder placeOrder : placeOrderList){
+            orderStatusDto = new OrderStatusDetailsDto();
+            orderStatusDto.setId(placeOrder.getId());
+            try {
+               Shop shop = findShopById(placeOrder.getShopId()).get();
+                orderStatusDto.setStoreName(shop.getShopName());
+                orderStatusDto.setShopImage(shop.getImageDataLogoBin());
+                orderStatusDto.setOrderStatus(placeOrder.getOrderStatus());
+                orderStatusDto.setOrderDate(placeOrder.getDate());
+                orderStatusDto.setOrderNumber(placeOrder.getOrderNumber());
+
+            } catch (ShopNotFoundException e) {
+                orderStatusDto.setOrderMessage("Shop not found");
+            }
+
+            orderStatusDetailsDtos.add(orderStatusDto);
+
+        }
+
+        return orderStatusDetailsDtos;
     }
 
     @Override

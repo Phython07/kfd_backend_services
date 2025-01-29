@@ -33,16 +33,16 @@ public class ScheduledTasks {
      */
     @Scheduled(fixedRate = 15000)
     public void findUnVerifiedCustomerProfiles() throws InterruptedException {
-        logger.info("findUnVerifiedCustomerProfiles time is now {}", dateFormat.format(new Date()));
+        //logger.info("findUnVerifiedCustomerProfiles time is now {}", dateFormat.format(new Date()));
 
         List<UnVerifiedProfileDto> listOfUnVerifiedProfilesCustomer = foodOrderingService.findUnVerifiedProfiles("customer");
-        logger.info("listOfUnVerifiedProfilesCustomer ......"+listOfUnVerifiedProfilesCustomer.size());
+       // logger.info("listOfUnVerifiedProfilesCustomer ......"+listOfUnVerifiedProfilesCustomer.size());
 
         for(UnVerifiedProfileDto unVerifiedProfileDtoCustomer : listOfUnVerifiedProfilesCustomer){
             Customer customer = foodOrderingService.verifyCustomerByVerificationCode(unVerifiedProfileDtoCustomer.getVerificationCode());
-            logger.info("list-Of-Un-Verified-Profiles-Customer ......"+customer.isActive());
+          //  logger.info("list-Of-Un-Verified-Profiles-Customer ......"+customer.isActive());
                 foodOrderingService.verifyCustomer(customer);
-                logger.info("customer "+customer.getFirstname() +"verified successfully!");
+             //   logger.info("customer "+customer.getFirstname() +"verified successfully!");
         }
 
     }
@@ -56,27 +56,27 @@ public class ScheduledTasks {
      */
     @Scheduled(fixedRate = 30000)
     public void findUnVerifiedPartnerProfiles() throws InterruptedException {
-        logger.info("findUnVerifiedPartnerProfiles time is now {}", dateFormat.format(new Date()));
+       // logger.info("findUnVerifiedPartnerProfiles time is now {}", dateFormat.format(new Date()));
 
         List<UnVerifiedProfileDto> listOfUnVerifiedProfilesPartners = foodOrderingService.findUnVerifiedProfiles("partner");
-        logger.info("list-Of-Un-Verified-Profiles-Partners ......"+listOfUnVerifiedProfilesPartners.size());
+       // logger.info("list-Of-Un-Verified-Profiles-Partners ......"+listOfUnVerifiedProfilesPartners.size());
 
         for (UnVerifiedProfileDto unVerifiedProfileDtoPartner : listOfUnVerifiedProfilesPartners) {
            Shop shop = foodOrderingService.findVerificationCodeByShopName(unVerifiedProfileDtoPartner.getVerificationCode());
                foodOrderingService.verifyStore(shop);
-               logger.info("shop "+shop.getShopName() +"verified successfully!");
+               //logger.info("shop "+shop.getShopName() +"verified successfully!");
         }
     }
 
     @Scheduled(fixedRate = 60000)
     public void createOrderHistory() throws InterruptedException {
-        logger.debug("createOrderHistory {}"+ dateFormat.format(new Date()));
+        //logger.debug("createOrderHistory {}"+ dateFormat.format(new Date()));
         OrderHistory orderHistory;
 
         // find orders with completed status
         List<PlaceOrder> listOfCompletedOrders = foodOrderingService.findAllLastThirtyOrdersByStatus(OrderStatusEnum.ORDER_COMPLETED.name());
 
-        logger.debug("number of orders: "+listOfCompletedOrders.size());
+       // logger.debug("number of orders: "+listOfCompletedOrders.size());
 
         for(PlaceOrder placeOrder : listOfCompletedOrders){
 

@@ -138,9 +138,6 @@ public class FoodDeliveryController {
 
         }
     }
-    void findOrderHistory(){}
-    void findProfileByEmail(){}
-    void findUnActivateProfiles(){}
 
     @PostMapping(value = "/fetch-account-details", consumes = {MediaType.APPLICATION_JSON_VALUE})//,MediaType.APPLICATION_OCTET_STREAM_VALUE})
     public ResponseEntity<AccountResponse> fecthAccountDetails(@RequestBody@NonNull AccountRequest accountRequest) {//InputStream incomingLogoData, @Param("shopRegNo") String shopRegNo, @Param("lat") long lat, @Param("lon") long lon, @Param("ownerName") String ownerName, @Param("ownerLastname") String ownerLastname, @Param("ownerEmail") String ownerEmail, @Param("ownerAddress") String ownerAddress, @Param("ownerIdType") String ownerIdType, @Param("idNumber") String idNumber, @Param("passportNo") String passportNo, @Param("isForeign") boolean isForeign, @Param("isActive") boolean isActive) throws IOException {
@@ -316,25 +313,10 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(orderHistoryDtoList, HttpStatus.OK);
     }
 
-    @GetMapping("/fetch-order-status-details")
-    public ResponseEntity<List<OrderStatusDetailsDto>> fetchOrderStatus(@Param("customerId") String customerId){
+    @GetMapping("/fetch-order-status-details/{customerId}")
+    public ResponseEntity<List<OrderStatusDetailsDto>> fetchOrderStatus(@PathVariable("customerId") String customerId){
         logger.info("fetching customer order status for "+customerId);
         List<OrderStatusDetailsDto> orderHistoryDtoList = foodOrderingService.getOrderStatus(customerId);
-
-//        OrderStatusDetailsDto orderStatusDto = new OrderStatusDetailsDto();
-//        orderStatusDto.setStoreName("MalumeNico");
-//        orderStatusDto.setOrderNumber("12345");
-//        orderStatusDto.setShopImage(new Binary(BsonBinarySubType.BINARY,new byte[]{0}));
-//        orderStatusDto.setOrderDate("2024-06-22 17:30");
-//        orderStatusDto.setOrderStatus("NEW");
-//        orderStatusDto.setOrderDescription("Thanks for you order");
-//        orderStatusDto.setOrderMessage("We have recieved your order and are on it.");
-//
-//
-//
-//        orderHistoryDtoList.add(orderStatusDto);
-
-
 
         return new ResponseEntity<>(orderHistoryDtoList, HttpStatus.OK);
     }

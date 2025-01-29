@@ -1,10 +1,15 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
+import org.springframework.data.mongodb.core.query.Criteria;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 public interface IFoodOrderingServiceRepository{
 
@@ -29,6 +34,11 @@ public interface IFoodOrderingServiceRepository{
     public Optional<MenuItem> findMenuById(String menuId);
     public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
     public List<PlaceOrder> findAllOrdersByStatus(String status);
+
+    public List<PlaceOrder> findAllOrdersByCustomerId(String customerId);
+
+
+
 
     public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status);
 
