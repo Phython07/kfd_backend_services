@@ -114,7 +114,6 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
         // Format the date
         String currentDate = todayStart.format(formatter);
-//gte("checkdate").is(currentDate)
         Criteria criteria1 = where("userId").is(customerId).and("orderStatus")
                 .nin("ORDER_COMPLETED_FINAL")
                 .and("checkdate").gte(currentDate);
