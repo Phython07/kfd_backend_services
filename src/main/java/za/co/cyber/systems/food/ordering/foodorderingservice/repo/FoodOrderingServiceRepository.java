@@ -39,6 +39,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
     private static final String PLACE_ORDER_COLLECTION = "placeorder";
     private static final String ORDER_MANAGER_COLLECTION = "ordermanager";
+    private static final String PARTNER_BANK_INFO_COLLECTION = "partnerbankinfo";
     private static final String ACCOUNT_COLLECTION = "account";
     private static final String CUSTOMER_COLLECTION = "customer";
     private static final String COURIER_COLLECTION = "courier";
@@ -222,6 +223,11 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public OrderManager saveOrderManager(OrderManager orderManager) {
         return mongoTemplate.save(orderManager, ORDER_MANAGER_COLLECTION);
+    }
+
+    @Override
+    public PartnerBankInfo addWithdrawalAccount(PartnerBankInfo partnerBankInfo) {
+        return mongoTemplate.save(partnerBankInfo, PARTNER_BANK_INFO_COLLECTION);
     }
 
     @Override
@@ -502,6 +508,16 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     public Optional<Shop> findShopById(String shopId) throws ShopNotFoundException {
         return ofNullable(mongoTemplate.findOne(query(where("id").is(shopId)), Shop.class, SHOP_COLLECTION));
 
+    }
+
+    @Override
+    public PartnerBankInfo findWithdrawalBankInfoByShop(String shopId) {
+        return mongoTemplate.findOne(query(where("shopId").is(shopId)), PartnerBankInfo.class, PARTNER_BANK_INFO_COLLECTION);
+    }
+
+    @Override
+    public List<PartnerBankInfo> findAllWithdrawalBankInfo() {
+        return mongoTemplate.findAll(PartnerBankInfo.class, PARTNER_BANK_INFO_COLLECTION);
     }
 
     @Override

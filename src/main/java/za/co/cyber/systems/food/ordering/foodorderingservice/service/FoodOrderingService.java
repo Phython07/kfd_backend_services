@@ -1,5 +1,6 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.service;
 
+import ch.qos.logback.core.net.server.Client;
 import org.bson.BsonBinarySubType;
 import org.bson.types.Binary;
 import org.slf4j.Logger;
@@ -1118,8 +1119,92 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
+    public boolean addWithdrawalAccount(PartnerBankInfoDto partnerBankInfoDto) {
+
+
+        if(foodOrderingServiceRepository.findWithdrawalBankInfoByShop(partnerBankInfoDto.getShopId()) != null){
+            return false;
+        }
+        try {
+           Optional<Shop> optionalShop = foodOrderingServiceRepository.findShopById(partnerBankInfoDto.getShopId());
+
+           if(optionalShop.isPresent()) {
+               PartnerBankInfo partnerBankInfo = PartnerBankInfo.builder().id(partnerBankInfoDto.getId())
+                       .shopId(partnerBankInfoDto.getShopId())
+                       .bankName(partnerBankInfoDto.getBankName())
+                       .bankAcc(partnerBankInfoDto.getBankAcc())
+                       .bankBranch(partnerBankInfoDto.getBankBranch())
+                       .bankRefNo("KasiFoodies-" + optionalShop.get().getShopName())
+                       .isActive(true)
+                       .dateCreated(getCurrentDateTimeFormatter())
+                       .dateExpired(null)
+                       .dateModified(null)
+                       .build();
+               foodOrderingServiceRepository.addWithdrawalAccount(partnerBankInfo);
+               logger.info("Added account");
+               return true;
+           }
+           throw new ShopNotFoundException("Shop not found ");
+        } catch (ShopNotFoundException e) {
+            logger.error(e.getMessage());
+            return false;
+        }
+
+    }
+
+    @Override
     public List<Customer> findActiveCstomers(String active) {
         return foodOrderingServiceRepository.findCustomerByStatus(active);
+    }
+
+    @Override
+    public List<PartnerBankInfoDto> findAllWithdrawalBankInfo() {
+
+        List<PartnerBankInfoDto> partnerBankInfoDtoList = new ArrayList<>();
+
+        for(PartnerBankInfo partnerBankInfo : foodOrderingServiceRepository.findAllWithdrawalBankInfo()){
+
+            PartnerBankInfoDto partnerBankInfoDto = PartnerBankInfoDto.builder()
+                    .id(partnerBankInfo.getId())
+                    .shopId(partnerBankInfo.getShopId())
+                    .bankName(partnerBankInfo.getBankName())
+                    .bankAcc(partnerBankInfo.getBankAcc())
+                    .bankBranch(partnerBankInfo.getBankBranch())
+                    .bankRefNo(partnerBankInfo.getBankRefNo())
+                    .isActive(partnerBankInfo.isActive())
+                    .dateCreated(partnerBankInfo.getDateCreated())
+                    .dateExpired(partnerBankInfo.getDateExpired())
+                    .dateModified(partnerBankInfo.getDateModified())
+                    .build();
+
+            partnerBankInfoDtoList.add(partnerBankInfoDto);
+        }
+
+
+        return partnerBankInfoDtoList;
+    }
+
+    @Override
+    public PartnerBankInfoDto findWithdrawalBankInfoByShop(String shopId) {
+       PartnerBankInfo partnerBankInfo = foodOrderingServiceRepository.findWithdrawalBankInfoByShop(shopId);
+
+       if(partnerBankInfo != null) {
+           PartnerBankInfoDto partnerBankInfoDto = PartnerBankInfoDto.builder()
+                   .id(partnerBankInfo.getId())
+                   .shopId(partnerBankInfo.getShopId())
+                   .bankName(partnerBankInfo.getBankName())
+                   .bankAcc(partnerBankInfo.getBankAcc())
+                   .bankBranch(partnerBankInfo.getBankBranch())
+                   .bankRefNo(partnerBankInfo.getBankRefNo())
+                   .isActive(partnerBankInfo.isActive())
+                   .dateCreated(partnerBankInfo.getDateCreated())
+                   .dateExpired(partnerBankInfo.getDateExpired())
+                   .dateModified(partnerBankInfo.getDateModified())
+                   .build();
+
+           return partnerBankInfoDto;
+       }
+       return new PartnerBankInfoDto();
     }
 
     @Override

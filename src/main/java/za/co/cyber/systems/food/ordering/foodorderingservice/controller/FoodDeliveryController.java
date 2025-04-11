@@ -696,6 +696,28 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
     }
 
+    @PostMapping("/add/withdrawal/account")
+    public ResponseEntity<String> addWithdrawalAccount(@RequestBody@NonNull PartnerBankInfoDto partnerBankInfoDto)  {
+        logger.info("**** addWithdrawalAccount init ***" + partnerBankInfoDto);
+        boolean result = foodOrderingService.addWithdrawalAccount(partnerBankInfoDto);
+        logger.info("**** addWithdrawalAccount completed*** "+ result);
+        return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
+    }
+
+    @GetMapping("/view/withdrawal/bank/info")
+    public ResponseEntity<List<PartnerBankInfoDto>> findAllWithdrawalBankInfo() {
+        List<PartnerBankInfoDto> listOfPartnerBankInfoDtos = foodOrderingService.findAllWithdrawalBankInfo();
+        logger.info("findAllWithdrawalBankInfo  {0}" + listOfPartnerBankInfoDtos);
+        return new ResponseEntity<>(listOfPartnerBankInfoDtos, HttpStatus.OK);
+    }
+
+    @GetMapping("/view/withdrawal/bank/info/{shopId}")
+    public ResponseEntity<PartnerBankInfoDto> findWithdrawalBankInfoByShop(@PathVariable("shopId") String shopId) {
+        PartnerBankInfoDto partnerBankInfoDto = foodOrderingService.findWithdrawalBankInfoByShop(shopId);
+        logger.info("findWithdrawalBankInfoByShop  {0}" + partnerBankInfoDto);
+        return new ResponseEntity<>(partnerBankInfoDto, HttpStatus.OK);
+    }
+
     @GetMapping("/view-customers")
     public ResponseEntity<List<Customer>> findCustomers() {
         List<Customer> listOfCustomers = foodOrderingService.findAllCustomers();
@@ -768,4 +790,8 @@ public class FoodDeliveryController {
         // Flush the output stream and close the response.
         response.getOutputStream().flush();
     }
+
+
+
+
 }

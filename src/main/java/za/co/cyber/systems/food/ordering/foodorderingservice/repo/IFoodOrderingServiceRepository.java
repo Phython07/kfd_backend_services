@@ -1,5 +1,6 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.repo;
 import org.springframework.data.mongodb.core.query.Criteria;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.PartnerBankInfoDto;
 import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotFoundException;
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
@@ -76,6 +77,13 @@ public interface IFoodOrderingServiceRepository{
     OrderManager updateOrderManager(OrderManager orderManager, String shopId, String date);
     OrderManager updateOrderManager(OrderManager orderManager);
     public OrderManager findByShopIdAndDate(String shopId, String date);
+
+
+
+    public PartnerBankInfo addWithdrawalAccount(PartnerBankInfo partnerBankInfo);
+
+    PartnerBankInfo findWithdrawalBankInfoByShop(String shopId);
+    List<PartnerBankInfo> findAllWithdrawalBankInfo();
 
 
     public Account updateAccount(Account account);

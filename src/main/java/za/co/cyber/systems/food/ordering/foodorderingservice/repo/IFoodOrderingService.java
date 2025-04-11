@@ -119,9 +119,14 @@ public interface IFoodOrderingService {
 
    public boolean creditAccount(String accountNumber,String amount);
    public boolean debitAccount(String accountNumber,String amount);
+   public boolean addWithdrawalAccount(PartnerBankInfoDto partnerBankInfoDto);
 
 
     List<Customer> findActiveCstomers(String active);
+    PartnerBankInfoDto findWithdrawalBankInfoByShop(String shopId);
+    List<PartnerBankInfoDto> findAllWithdrawalBankInfo();
+
+
 
     boolean removeAccount(String idNumber);
 
