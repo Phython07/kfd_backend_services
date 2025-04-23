@@ -21,7 +21,8 @@ public class PartnerBankInfo {
     private String bankAcc;
     private String bankBranch;
     private String bankRefNo;
-
+    private String bankAccType;
+    private String bankAccHolder;
 
 
 

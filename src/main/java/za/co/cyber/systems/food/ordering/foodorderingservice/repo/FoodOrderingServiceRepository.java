@@ -48,6 +48,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     private static final String ORDER_HISTORY_COLLECTION = "orderhistory";
 
     private static final String ORDER_STATUS_INFO_COLLECTION = "orderstatusinfo";
+    private static final String WITHDRAWAL_REQUEST_COLLECTION = "withdrawalrequest";
 
     //private final Clock clock;
 
@@ -684,6 +685,15 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public OrderStatusDetails createOrderStatusInfo(OrderStatusDetails info) {
         return mongoTemplate.save(info, ORDER_STATUS_INFO_COLLECTION);
+    }
+
+    @Override
+    public boolean saveWithdrawalRequest(WithdrawalRequest withdrawalRequest) {
+        WithdrawalRequest wr = mongoTemplate.save(withdrawalRequest, WITHDRAWAL_REQUEST_COLLECTION);
+        if(wr!=null){
+            return true;
+        }
+        return false;
     }
 
     /*

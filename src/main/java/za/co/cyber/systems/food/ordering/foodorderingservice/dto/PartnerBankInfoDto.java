@@ -17,6 +17,8 @@ public class PartnerBankInfoDto {
     private String dateExpired;
     private String shopId;
     private String bankName;
+    private String bankAccType;
+    private String bankAccHolder;
     private String bankAcc;
     private String bankBranch;
     private String bankRefNo;

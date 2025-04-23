@@ -1134,6 +1134,8 @@ public class FoodOrderingService implements IFoodOrderingService {
                        .bankName(partnerBankInfoDto.getBankName())
                        .bankAcc(partnerBankInfoDto.getBankAcc())
                        .bankBranch(partnerBankInfoDto.getBankBranch())
+                       .bankAccType(partnerBankInfoDto.getBankAccType())
+                       .bankAccHolder(partnerBankInfoDto.getBankAccHolder())
                        .bankRefNo("KasiFoodies-" + optionalShop.get().getShopName())
                        .isActive(true)
                        .dateCreated(getCurrentDateTimeFormatter())
@@ -1172,6 +1174,8 @@ public class FoodOrderingService implements IFoodOrderingService {
                     .bankBranch(partnerBankInfo.getBankBranch())
                     .bankRefNo(partnerBankInfo.getBankRefNo())
                     .isActive(partnerBankInfo.isActive())
+                    .bankAccHolder(partnerBankInfo.getBankAccHolder())
+                    .bankAccType(partnerBankInfo.getBankAccType())
                     .dateCreated(partnerBankInfo.getDateCreated())
                     .dateExpired(partnerBankInfo.getDateExpired())
                     .dateModified(partnerBankInfo.getDateModified())
@@ -1198,6 +1202,8 @@ public class FoodOrderingService implements IFoodOrderingService {
                    .bankRefNo(partnerBankInfo.getBankRefNo())
                    .isActive(partnerBankInfo.isActive())
                    .dateCreated(partnerBankInfo.getDateCreated())
+                   .bankAccHolder(partnerBankInfo.getBankAccHolder())
+                   .bankAccType(partnerBankInfo.getBankAccType())
                    .dateExpired(partnerBankInfo.getDateExpired())
                    .dateModified(partnerBankInfo.getDateModified())
                    .build();
@@ -1205,6 +1211,31 @@ public class FoodOrderingService implements IFoodOrderingService {
            return partnerBankInfoDto;
        }
        return new PartnerBankInfoDto();
+    }
+
+    @Override
+    public boolean createWithdrawalRequest(WithdrawalRequestDto withdrawalRequestDto) {
+
+
+       boolean isAccountDebited = debitAccount(withdrawalRequestDto.getAccountNumber(), withdrawalRequestDto.getWithdrawalAmount());
+
+        withdrawalRequestDto.setDebited(isAccountDebited);
+        withdrawalRequestDto.setDateCreated(getCurrentDateTimeFormatter());
+        withdrawalRequestDto.setDateModified(getCurrentDateTimeFormatter());
+
+        WithdrawalRequest withdrawalRequest = WithdrawalRequest.builder()
+                .isDebited(withdrawalRequestDto.isDebited())
+                .withdrawalAmount(withdrawalRequestDto.getWithdrawalAmount())
+                .accountNumber(withdrawalRequestDto.getAccountNumber())
+                .balance(withdrawalRequestDto.getBalance())
+                .dateCreated(withdrawalRequestDto.getDateCreated())
+                .dateExpired(withdrawalRequestDto.getDateExpired())
+                .dateModified(withdrawalRequestDto.getDateModified())
+                .shopId(withdrawalRequestDto.getShopId())
+                .build();
+
+        return foodOrderingServiceRepository.saveWithdrawalRequest(withdrawalRequest);
+
     }
 
     @Override
@@ -1221,6 +1252,7 @@ public class FoodOrderingService implements IFoodOrderingService {
                     response.setSessionId(shop.getId());//TODO shopId as sessionId
                     response.setUsername(shop.getOwnerEmail());
                     response.setShopName(shop.getShopName());
+                    response.setWithdrawalAccountSet(checkBankInfo(shop.getId()));//todo determine if partner have withdrawal acc set
                     response.setMessage("You are are loggedIn to your store " + username + " !");
                 }
             }else {
@@ -1231,6 +1263,15 @@ public class FoodOrderingService implements IFoodOrderingService {
             response.setMessage("Uhh i hope you are not in the wrong store "+username+" !");
         }
         return response;
+    }
+
+
+    private boolean checkBankInfo(String shopId){
+        PartnerBankInfoDto partnerBankInfoDto= findWithdrawalBankInfoByShop(shopId);
+        if(partnerBankInfoDto != null && partnerBankInfoDto.getId() != null){
+            return true;
+        }
+        return false;
     }
 
     public List<ClientMenuView> getClientViewMenu(){

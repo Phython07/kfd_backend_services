@@ -1,0 +1,22 @@
+package za.co.cyber.systems.food.ordering.foodorderingservice.model;
+
+import lombok.*;
+
+@Getter
+@Setter
+@Builder
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+public class WithdrawalRequest {
+    private String id;
+    private String shopId;
+    private String balance;
+    private String withdrawalAmount;
+    private String accountNumber;
+    private String dateCreated;
+    private String dateModified;
+    private String dateExpired;
+    private boolean isDebited;
+    private boolean isProcessed;
+}

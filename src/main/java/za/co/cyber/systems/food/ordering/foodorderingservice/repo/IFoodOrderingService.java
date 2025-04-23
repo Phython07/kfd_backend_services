@@ -135,4 +135,5 @@ public interface IFoodOrderingService {
 
      OrderHistory createOrderHistory(OrderHistory orderHistory);
 
-    }
+    boolean createWithdrawalRequest(WithdrawalRequestDto withdrawalRequestDto);
+}

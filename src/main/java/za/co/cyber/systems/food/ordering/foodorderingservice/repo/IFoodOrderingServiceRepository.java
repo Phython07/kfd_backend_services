@@ -160,4 +160,6 @@ public interface IFoodOrderingServiceRepository{
     OrderHistory createOrderHistory(OrderHistory orderHistory);
 
     OrderStatusDetails createOrderStatusInfo(OrderStatusDetails info);
+
+    boolean saveWithdrawalRequest(WithdrawalRequest withdrawalRequest);
 }

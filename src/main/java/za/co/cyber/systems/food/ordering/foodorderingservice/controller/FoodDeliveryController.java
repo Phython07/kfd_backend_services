@@ -718,6 +718,14 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(partnerBankInfoDto, HttpStatus.OK);
     }
 
+    @PostMapping("/create/withdrawal/request")
+    public ResponseEntity<String> createWithdrawalRequest(@RequestBody WithdrawalRequestDto withdrawalRequestDto) {
+        boolean requestCreated = foodOrderingService.createWithdrawalRequest(withdrawalRequestDto);
+        logger.info("createWithdrawalRequest  {0}" + requestCreated);
+        return new ResponseEntity<>(String.valueOf(requestCreated), HttpStatus.OK);
+    }
+
+
     @GetMapping("/view-customers")
     public ResponseEntity<List<Customer>> findCustomers() {
         List<Customer> listOfCustomers = foodOrderingService.findAllCustomers();
