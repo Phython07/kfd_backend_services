@@ -19,4 +19,5 @@ public class WithdrawalRequest {
     private String dateExpired;
     private boolean isDebited;
     private boolean isProcessed;
+    private String currentStatus;
 }

@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -1108,11 +1109,15 @@ public class FoodOrderingService implements IFoodOrderingService {
             String trimmedAmount = account.getBalance().replaceAll(" ","");
             double currentBalanceAmount = formatCashAmount(trimmedAmount);
             String newBalance = String.valueOf(currentBalanceAmount - dAmount);
-            account.setBalance(newBalance);
+            DecimalFormat df = new DecimalFormat("#.00");
+            account.setBalance(df.format(Double.parseDouble(newBalance)));
 
             logger.info("**** debitAccount *** updating account");
             updateAccount(account);
             logger.info("**** debitAccount *** updated account");
+
+
+
             return true;
         }
         return false;
@@ -1232,6 +1237,7 @@ public class FoodOrderingService implements IFoodOrderingService {
                 .dateExpired(withdrawalRequestDto.getDateExpired())
                 .dateModified(withdrawalRequestDto.getDateModified())
                 .shopId(withdrawalRequestDto.getShopId())
+                .currentStatus(WithdrawalStatus.REQUESTED.name())
                 .build();
 
         return foodOrderingServiceRepository.saveWithdrawalRequest(withdrawalRequest);
