@@ -725,6 +725,14 @@ public class FoodDeliveryController {
         return new ResponseEntity<>(String.valueOf(requestCreated), HttpStatus.OK);
     }
 
+    @GetMapping("/view/withdrawal/transactions/info/{shopId}")
+    public ResponseEntity<List<WithdrawalRequestDto>> findWithdrawalTransactionsInfoByShop(@PathVariable("shopId") String shopId) {
+        List<WithdrawalRequestDto> withdrawalRequestDto = foodOrderingService.findWithdrawalsLogInfoByShop(shopId);
+        logger.info("findWithdrawalTransactionsInfoByShop  {0}" + withdrawalRequestDto);
+        return new ResponseEntity<>(withdrawalRequestDto, HttpStatus.OK);
+    }
+
+
 
     @GetMapping("/view-customers")
     public ResponseEntity<List<Customer>> findCustomers() {

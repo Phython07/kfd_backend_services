@@ -517,6 +517,11 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
+    public List<WithdrawalRequest> findWithdrawalsLogInfoByShop(String shopId) {
+        return mongoTemplate.find(query(where("shopId").is(shopId)), WithdrawalRequest.class, WITHDRAWAL_REQUEST_COLLECTION);
+    }
+
+    @Override
     public List<PartnerBankInfo> findAllWithdrawalBankInfo() {
         return mongoTemplate.findAll(PartnerBankInfo.class, PARTNER_BANK_INFO_COLLECTION);
     }

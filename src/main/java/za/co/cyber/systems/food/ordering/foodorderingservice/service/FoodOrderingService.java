@@ -1219,6 +1219,36 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
+    public List<WithdrawalRequestDto> findWithdrawalsLogInfoByShop(String shopId) {
+        List<WithdrawalRequest> listOfWithdrawalRequest = foodOrderingServiceRepository.findWithdrawalsLogInfoByShop(shopId);
+        List<WithdrawalRequestDto> withdrawalRequestDtoList = new ArrayList<>();
+        WithdrawalRequestDto withdrawalRequestDto = null;
+
+        for(WithdrawalRequest withdrawalRequest : listOfWithdrawalRequest){
+            withdrawalRequestDto = WithdrawalRequestDto.builder()
+                    .accountNumber(withdrawalRequest.getAccountNumber())
+                    .balance(withdrawalRequest.getBalance())
+                    .currentStatus(withdrawalRequest.getCurrentStatus())
+                    .dateCreated(withdrawalRequest.getDateCreated())
+                    .dateExpired(withdrawalRequest.getDateExpired())
+                    .dateModified(withdrawalRequest.getDateModified())
+                    .shopId(withdrawalRequest.getShopId())
+                    .isDebited(withdrawalRequest.isDebited())
+                    .isProcessed(withdrawalRequest.isProcessed())
+                    .reference(withdrawalRequest.getReference())
+                    .withdrawalAmount(withdrawalRequest.getWithdrawalAmount())
+                    .build();
+
+
+            withdrawalRequestDtoList.add(withdrawalRequestDto);
+
+
+        }
+
+        return withdrawalRequestDtoList;
+    }
+
+    @Override
     public boolean createWithdrawalRequest(WithdrawalRequestDto withdrawalRequestDto) {
 
 

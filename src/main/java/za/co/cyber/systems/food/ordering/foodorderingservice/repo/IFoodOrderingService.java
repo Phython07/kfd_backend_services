@@ -124,6 +124,7 @@ public interface IFoodOrderingService {
 
     List<Customer> findActiveCstomers(String active);
     PartnerBankInfoDto findWithdrawalBankInfoByShop(String shopId);
+    List<WithdrawalRequestDto> findWithdrawalsLogInfoByShop(String shopId);
     List<PartnerBankInfoDto> findAllWithdrawalBankInfo();
 
 
