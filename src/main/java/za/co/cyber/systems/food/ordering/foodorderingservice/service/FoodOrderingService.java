@@ -1238,6 +1238,7 @@ public class FoodOrderingService implements IFoodOrderingService {
                 .dateModified(withdrawalRequestDto.getDateModified())
                 .shopId(withdrawalRequestDto.getShopId())
                 .currentStatus(WithdrawalStatus.REQUESTED.name())
+                .reference(withdrawalRequestDto.getReference())
                 .build();
 
         return foodOrderingServiceRepository.saveWithdrawalRequest(withdrawalRequest);

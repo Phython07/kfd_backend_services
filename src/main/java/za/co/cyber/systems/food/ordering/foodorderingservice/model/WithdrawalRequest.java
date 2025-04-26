@@ -20,4 +20,5 @@ public class WithdrawalRequest {
     private boolean isDebited;
     private boolean isProcessed;
     private String currentStatus;
+    private String reference;
 }

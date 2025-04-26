@@ -19,6 +19,7 @@ public class WithdrawalRequestDto {
     private boolean isDebited;
     private boolean isProcessed;
     private String currentStatus;
+    private String reference;
 
 
 
