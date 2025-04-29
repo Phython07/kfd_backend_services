@@ -682,7 +682,7 @@ public class FoodDeliveryController {
     @PostMapping("/deposit")
     public ResponseEntity<String> deposit(@RequestBody AccountRequest accountRequest)  {
         logger.info("**** deposit init ***" + accountRequest);
-        boolean result = foodOrderingService.creditAccount(accountRequest.getAccNumber(),accountRequest.getDepositAmount());
+        boolean result = foodOrderingService.creditAccount(accountRequest.getAccNumber(), accountRequest.getDepositAmount());
         logger.info("**** deposited completed ***"+accountRequest.getDepositAmount()+ " To:"+accountRequest.getAccNumber() +" results:"+ result);
 
         return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
@@ -691,7 +691,7 @@ public class FoodDeliveryController {
     @PostMapping("/withdraw")
     public ResponseEntity<String> withdraw(@RequestBody AccountRequest accountRequest)  {
         logger.info("**** withdrawal init ***" + accountRequest);
-        boolean result = foodOrderingService.debitAccount(accountRequest.getAccNumber(),accountRequest.getDebitAmount());
+        boolean result = foodOrderingService.debitAccount(accountRequest.getAccNumber(), accountRequest.getDebitAmount());
         logger.info("**** withdraw completed***"+accountRequest.getDepositAmount()+ " From:"+accountRequest.getAccNumber() +" results:"+ result);
         return new ResponseEntity<>(String.valueOf(result), HttpStatus.OK);
     }
@@ -712,17 +712,17 @@ public class FoodDeliveryController {
     }
 
     @GetMapping("/view/withdrawal/bank/info/{shopId}")
-    public ResponseEntity<PartnerBankInfoDto> findWithdrawalBankInfoByShop(@PathVariable("shopId") String shopId) {
-        PartnerBankInfoDto partnerBankInfoDto = foodOrderingService.findWithdrawalBankInfoByShop(shopId);
+    public ResponseEntity<List<PartnerBankInfoDto>> findWithdrawalBankInfoByShop(@PathVariable("shopId") String shopId) {
+        List<PartnerBankInfoDto> partnerBankInfoDto = foodOrderingService.findWithdrawalBankInfoByShop(shopId);
         logger.info("findWithdrawalBankInfoByShop  {0}" + partnerBankInfoDto);
         return new ResponseEntity<>(partnerBankInfoDto, HttpStatus.OK);
     }
 
     @PostMapping("/create/withdrawal/request")
-    public ResponseEntity<String> createWithdrawalRequest(@RequestBody WithdrawalRequestDto withdrawalRequestDto) {
+    public ResponseEntity<Boolean> createWithdrawalRequest(@RequestBody WithdrawalRequestDto withdrawalRequestDto) {
         boolean requestCreated = foodOrderingService.createWithdrawalRequest(withdrawalRequestDto);
         logger.info("createWithdrawalRequest  {0}" + requestCreated);
-        return new ResponseEntity<>(String.valueOf(requestCreated), HttpStatus.OK);
+        return new ResponseEntity<>(requestCreated, HttpStatus.OK);
     }
 
     @GetMapping("/view/withdrawal/transactions/info/{shopId}")

@@ -2,6 +2,9 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.model;
 
 import lombok.*;
 import org.springframework.data.annotation.Id;
+
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @Builder
@@ -19,8 +22,8 @@ public class Account {
     private String dateCreated;
     private String dateExpired;
     private String dateModified;
-    private String balance;
-    private String cashin;
+    private BigDecimal balance;
+    private BigDecimal cashin;
     private boolean withdrawable;
 
 }

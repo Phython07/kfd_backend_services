@@ -416,7 +416,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
             Account account = findAccountById(accountId);
 
             if (account != null) {
-                return account.getBalance();
+                return account.getBalance().toString();
             }
         }
         return "-1";
@@ -512,9 +512,13 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     }
 
     @Override
-    public PartnerBankInfo findWithdrawalBankInfoByShop(String shopId) {
-        return mongoTemplate.findOne(query(where("shopId").is(shopId)), PartnerBankInfo.class, PARTNER_BANK_INFO_COLLECTION);
+    public List<PartnerBankInfo> findWithdrawalBankInfoByShop(String shopId) {
+        return mongoTemplate.find(query(where("shopId").is(shopId)), PartnerBankInfo.class, PARTNER_BANK_INFO_COLLECTION);
     }
+
+    @Override
+    public PartnerBankInfo findWithdrawalBankInfoByShopId(String shopId) {
+        return mongoTemplate.findOne(query(where("shopId").is(shopId)), PartnerBankInfo.class, PARTNER_BANK_INFO_COLLECTION);    }
 
     @Override
     public List<WithdrawalRequest> findWithdrawalsLogInfoByShop(String shopId) {

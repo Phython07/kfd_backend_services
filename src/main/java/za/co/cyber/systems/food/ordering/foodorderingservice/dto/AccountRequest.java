@@ -2,6 +2,8 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.dto;
 
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Builder
 @ToString
 @Setter
@@ -12,9 +14,9 @@ public class AccountRequest {
 
     private String sessionId;
     private String accNumber;
-    private String depositAmount;
-    private String creditAmount;
-    private String debitAmount;
+    private BigDecimal depositAmount;
+    private BigDecimal creditAmount;
+    private BigDecimal debitAmount;
     private String accountId;
     private String userid;
     private boolean searchUserId = true;

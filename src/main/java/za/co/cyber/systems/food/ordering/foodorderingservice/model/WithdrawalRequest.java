@@ -2,6 +2,8 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.model;
 
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @Builder
@@ -11,8 +13,8 @@ import lombok.*;
 public class WithdrawalRequest {
     private String id;
     private String shopId;
-    private String balance;
-    private String withdrawalAmount;
+    private BigDecimal balance;
+    private BigDecimal withdrawalAmount;
     private String accountNumber;
     private String dateCreated;
     private String dateModified;

@@ -83,7 +83,8 @@ public interface IFoodOrderingServiceRepository{
 
     public PartnerBankInfo addWithdrawalAccount(PartnerBankInfo partnerBankInfo);
 
-    PartnerBankInfo findWithdrawalBankInfoByShop(String shopId);
+    List<PartnerBankInfo> findWithdrawalBankInfoByShop(String shopId);
+    PartnerBankInfo findWithdrawalBankInfoByShopId(String shopId);
 
     List<WithdrawalRequest> findWithdrawalsLogInfoByShop(String shopId);
 

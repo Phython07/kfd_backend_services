@@ -168,8 +168,8 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         Account account = new Account();
         account.setAccNumber(UUID.randomUUID().toString());
-        account.setCashin(formatCashAmount(new BigDecimal(0.00)));
-        account.setBalance(formatCashAmount(new BigDecimal(0.00)));
+        account.setCashin(new BigDecimal(0.00));
+        account.setBalance(new BigDecimal(0.00));
         account.setWithdrawable(isWithdrawable);
         account.setDateCreated(ConstantUtil.getCurrentDateTimeFormatter());
         account.setDateExpired(null);
@@ -306,15 +306,14 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     }
 
-    private void customerSettlement(String accountNumber, double orderTotalAmount){
+    private void customerSettlement(String accountNumber, BigDecimal orderTotalAmount){
         Account account = findAccountByAccountNumber(accountNumber);
 
         if(account != null){
 
-            double customerAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ",""));
-            double customerAccountNewCurrentBalance = customerAccountCurrentBalance - orderTotalAmount;
+            BigDecimal customerAccountNewCurrentBalance = account.getBalance().subtract(orderTotalAmount);
 
-            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(customerAccountNewCurrentBalance)));
+            account.setBalance(customerAccountNewCurrentBalance);
 
             logger.info("*** customerAccountNewCurrentBalance: "+customerAccountNewCurrentBalance);
 
@@ -325,14 +324,13 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     }
 
-    private void courierSettlement(String accountNumber, double deliveryTotalAmount){
+    private void courierSettlement(String accountNumber, BigDecimal deliveryTotalAmount){
         Account account = findAccountByAccountNumber(accountNumber);
 
         if(account != null){
-            double courierAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ",""));
-            double courierAccountNewCurrentBalance = courierAccountCurrentBalance - deliveryTotalAmount;
+            BigDecimal courierAccountNewCurrentBalance = account.getBalance().subtract(deliveryTotalAmount);
 
-            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(courierAccountNewCurrentBalance)));
+            account.setBalance(courierAccountNewCurrentBalance);
 
             logger.info("*** courierAccountNewCurrentBalance: "+courierAccountNewCurrentBalance);
 
@@ -343,14 +341,13 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     }
 
-    private void partnerSettlement(String accountNumber, double orderTotalAmount ){
+    private void partnerSettlement(String accountNumber, BigDecimal orderTotalAmount ){
         Account account = findAccountByAccountNumber(accountNumber);
 
         if(account != null){
-            double courierAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ",""));
-            double courierAccountNewCurrentBalance = courierAccountCurrentBalance + orderTotalAmount;
+            BigDecimal courierAccountNewCurrentBalance = account.getBalance().add(orderTotalAmount);
 
-            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(courierAccountNewCurrentBalance)));
+            account.setBalance(courierAccountNewCurrentBalance);
 
             logger.info("*** partnerAccountNewCurrentBalance: "+courierAccountNewCurrentBalance);
 
@@ -359,16 +356,15 @@ public class FoodOrderingService implements IFoodOrderingService {
             logger.info("*** partner updateAccount: completed");
         }
     }
-    private void appManagerSettlement(double deliveryFee, double customerServiceFee, double partnerServiceFee){
+    private void appManagerSettlement(BigDecimal deliveryFee, BigDecimal customerServiceFee, BigDecimal partnerServiceFee){
 
 
         Account account = findAllAccountByUserType(UserType.OWNER_APP_MANAGER.name()).get(FIRST_INDEX);
 
         if(account != null){
-            double appManagerAccountCurrentBalance = Double.parseDouble(account.getBalance().replaceAll(" ","") );
-            double appManagerAccountNewCurrentBalance = appManagerAccountCurrentBalance + deliveryFee + customerServiceFee + partnerServiceFee ;
+            BigDecimal appManagerAccountNewCurrentBalance = account.getBalance().add(deliveryFee).add(customerServiceFee).add(partnerServiceFee);
 
-            account.setBalance(ConstantUtil.formatCashAmount(new BigDecimal(appManagerAccountNewCurrentBalance)));
+            account.setBalance(appManagerAccountNewCurrentBalance);
 
             logger.info("*** appManagerAccountNewCurrentBalance: "+appManagerAccountNewCurrentBalance);
 
@@ -391,24 +387,24 @@ public class FoodOrderingService implements IFoodOrderingService {
 
             if(placeOrder.getPaymentType().equals(PAYMENT_TYPE_CASH)){
                 //settlement for CUSTOMER
-                customerSettlement(placeOrder.getCustomerAccountNumber(), 0);
+                customerSettlement(placeOrder.getCustomerAccountNumber(), BigDecimal.ZERO);
                 logger.info("customerSettlement completed: "+total);
             } else if (placeOrder.getPaymentType().equals(PAYMENT_TYPE_WALLET)) {
                 //settlement for CUSTOMER
-                customerSettlement(placeOrder.getCustomerAccountNumber(), total);
+                customerSettlement(placeOrder.getCustomerAccountNumber(), new BigDecimal(total));
                 logger.info("customerSettlement completed: "+total);
             }
 
 
             //settlement for PARTNER
             if(account != null) {
-                partnerSettlement(account.getAccNumber(), total);
+                partnerSettlement(account.getAccNumber(), new BigDecimal(total));
                 logger.info("partnerSettlement completed: "+total);
 
             }
             //settlement for APP-MANAGER
-            appManagerSettlement(deliveryFee, serviceFee, PARTNER_SERVICE_FEE);
-            logger.info("appManagerSettlement completed: "+(deliveryFee + serviceFee + PARTNER_SERVICE_FEE));
+            appManagerSettlement(new BigDecimal(deliveryFee), new BigDecimal(serviceFee), PARTNER_SERVICE_FEE);
+            logger.info("appManagerSettlement completed: "+(deliveryFee + serviceFee + PARTNER_SERVICE_FEE.doubleValue()));
 
         } catch (ShopNotFoundException e) {
             logger.info("ShopNotFoundException "+e.getMessage());
@@ -1082,14 +1078,17 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public boolean creditAccount(String accountNumber, String amount) {
+    public boolean creditAccount(String accountNumber, BigDecimal amount) {
         Account account = foodOrderingServiceRepository.findAccountByAccountNumber(accountNumber);
         if(account != null){
-            Double dAmount = Double.parseDouble(amount);
+           /* Double dAmount = Double.parseDouble(amount);
             String trimmedAmount = account.getBalance().replaceAll(" ","");
             double currentBalanceAmount = formatCashAmount(trimmedAmount);
             String newBalance = String.valueOf(currentBalanceAmount + dAmount);
             account.setBalance(newBalance);
+            */
+
+            BigDecimal newBalance = account.getBalance().add(amount);
             logger.info("**** creditAccount *** updating account");
             updateAccount(account);
             logger.info("**** creditAccount *** updated account");
@@ -1102,21 +1101,22 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public boolean debitAccount(String accountNumber, String amount) {
+    public boolean debitAccount(String accountNumber, BigDecimal amount) {
         Account account = foodOrderingServiceRepository.findAccountByAccountNumber(accountNumber);
         if(account != null){
-            Double dAmount = Double.parseDouble(amount);
-            String trimmedAmount = account.getBalance().replaceAll(" ","");
-            double currentBalanceAmount = formatCashAmount(trimmedAmount);
-            String newBalance = String.valueOf(currentBalanceAmount - dAmount);
-            DecimalFormat df = new DecimalFormat("#.00");
-            account.setBalance(df.format(Double.parseDouble(newBalance)));
+            //Double dAmount = Double.parseDouble(amount);
+            //String trimmedAmount = account.getBalance().replaceAll(" ","");
+            //double currentBalanceAmount = formatCashAmount(trimmedAmount);
+            //String newBalance = String.valueOf(currentBalanceAmount - amount.);
+            //DecimalFormat df = new DecimalFormat("#.00");
+            //account.setBalance(df.format(Double.parseDouble(newBalance)));
+
+            BigDecimal newBalance = account.getBalance().subtract(amount);
+            account.setBalance(newBalance);
 
             logger.info("**** debitAccount *** updating account");
             updateAccount(account);
             logger.info("**** debitAccount *** updated account");
-
-
 
             return true;
         }
@@ -1194,10 +1194,12 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public PartnerBankInfoDto findWithdrawalBankInfoByShop(String shopId) {
-       PartnerBankInfo partnerBankInfo = foodOrderingServiceRepository.findWithdrawalBankInfoByShop(shopId);
+    public List<PartnerBankInfoDto> findWithdrawalBankInfoByShop(String shopId) {
+       List<PartnerBankInfo> partnerBankInfoList = foodOrderingServiceRepository.findWithdrawalBankInfoByShop(shopId);
+        List<PartnerBankInfoDto> bankInfoDtoList = new ArrayList<>();
 
-       if(partnerBankInfo != null) {
+
+       for(PartnerBankInfo partnerBankInfo : partnerBankInfoList) {
            PartnerBankInfoDto partnerBankInfoDto = PartnerBankInfoDto.builder()
                    .id(partnerBankInfo.getId())
                    .shopId(partnerBankInfo.getShopId())
@@ -1213,9 +1215,37 @@ public class FoodOrderingService implements IFoodOrderingService {
                    .dateModified(partnerBankInfo.getDateModified())
                    .build();
 
-           return partnerBankInfoDto;
+           bankInfoDtoList.add(partnerBankInfoDto);
        }
-       return new PartnerBankInfoDto();
+
+       return bankInfoDtoList;
+    }
+
+    @Override
+    public PartnerBankInfoDto findWithdrawalBankInfoByShopId(String shopId) {
+        PartnerBankInfo partnerBankInfo = foodOrderingServiceRepository.findWithdrawalBankInfoByShopId(shopId);
+        if(partnerBankInfo != null){
+
+            PartnerBankInfoDto partnerBankInfoDto = PartnerBankInfoDto.builder()
+                    .id(partnerBankInfo.getId())
+                    .shopId(partnerBankInfo.getShopId())
+                    .bankName(partnerBankInfo.getBankName())
+                    .bankAcc(partnerBankInfo.getBankAcc())
+                    .bankBranch(partnerBankInfo.getBankBranch())
+                    .bankRefNo(partnerBankInfo.getBankRefNo())
+                    .isActive(partnerBankInfo.isActive())
+                    .dateCreated(partnerBankInfo.getDateCreated())
+                    .bankAccHolder(partnerBankInfo.getBankAccHolder())
+                    .bankAccType(partnerBankInfo.getBankAccType())
+                    .dateExpired(partnerBankInfo.getDateExpired())
+                    .dateModified(partnerBankInfo.getDateModified())
+                    .build();
+
+
+            return partnerBankInfoDto;
+        }
+
+        return new PartnerBankInfoDto();
     }
 
     @Override
@@ -1271,7 +1301,10 @@ public class FoodOrderingService implements IFoodOrderingService {
                 .reference(withdrawalRequestDto.getReference())
                 .build();
 
-        return foodOrderingServiceRepository.saveWithdrawalRequest(withdrawalRequest);
+
+        boolean isWithdrawalRequestSucessful = foodOrderingServiceRepository.saveWithdrawalRequest(withdrawalRequest);
+
+        return isWithdrawalRequestSucessful;
 
     }
 
@@ -1304,7 +1337,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
 
     private boolean checkBankInfo(String shopId){
-        PartnerBankInfoDto partnerBankInfoDto= findWithdrawalBankInfoByShop(shopId);
+        PartnerBankInfoDto partnerBankInfoDto= findWithdrawalBankInfoByShopId(shopId);
         if(partnerBankInfoDto != null && partnerBankInfoDto.getId() != null){
             return true;
         }

@@ -6,6 +6,7 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.exceptions.ShopNotF
 import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -117,13 +118,14 @@ public interface IFoodOrderingService {
     public LoginResponseDto findCustomerByUsername(String username);
     public LoginResponseDto findCustomerByCredentials(String username, String password);
 
-   public boolean creditAccount(String accountNumber,String amount);
-   public boolean debitAccount(String accountNumber,String amount);
+   public boolean creditAccount(String accountNumber,BigDecimal amount);
+   public boolean debitAccount(String accountNumber, BigDecimal amount);
    public boolean addWithdrawalAccount(PartnerBankInfoDto partnerBankInfoDto);
 
 
     List<Customer> findActiveCstomers(String active);
-    PartnerBankInfoDto findWithdrawalBankInfoByShop(String shopId);
+    List<PartnerBankInfoDto> findWithdrawalBankInfoByShop(String shopId);
+    PartnerBankInfoDto findWithdrawalBankInfoByShopId(String shopId);
     List<WithdrawalRequestDto> findWithdrawalsLogInfoByShop(String shopId);
     List<PartnerBankInfoDto> findAllWithdrawalBankInfo();
 
