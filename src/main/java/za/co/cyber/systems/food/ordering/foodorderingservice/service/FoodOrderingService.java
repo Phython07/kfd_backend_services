@@ -1126,8 +1126,8 @@ public class FoodOrderingService implements IFoodOrderingService {
     @Override
     public boolean addWithdrawalAccount(PartnerBankInfoDto partnerBankInfoDto) {
 
-
-        if(foodOrderingServiceRepository.findWithdrawalBankInfoByShop(partnerBankInfoDto.getShopId()) != null){
+        List<PartnerBankInfo> withdrawalAccounts = foodOrderingServiceRepository.findWithdrawalBankInfoByShop(partnerBankInfoDto.getShopId());
+        if(withdrawalAccounts.size() > 0){
             return false;
         }
         try {
