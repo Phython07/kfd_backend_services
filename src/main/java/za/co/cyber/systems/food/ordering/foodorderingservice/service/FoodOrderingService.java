@@ -1127,6 +1127,7 @@ public class FoodOrderingService implements IFoodOrderingService {
     public boolean addWithdrawalAccount(PartnerBankInfoDto partnerBankInfoDto) {
 
         List<PartnerBankInfo> withdrawalAccounts = foodOrderingServiceRepository.findWithdrawalBankInfoByShop(partnerBankInfoDto.getShopId());
+        logger.info("**** Existing account count "+withdrawalAccounts.size());
         if(withdrawalAccounts.size() > 0){
             return false;
         }
