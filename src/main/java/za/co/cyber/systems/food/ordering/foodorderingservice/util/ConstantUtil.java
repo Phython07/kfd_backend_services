@@ -1,19 +1,19 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.util;
 
 import lombok.NonNull;
+import za.co.cyber.systems.food.ordering.foodorderingservice.dto.OrderStatusDetailsDto;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.Clock;
-import java.time.LocalDate;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
-import java.util.Date;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 public class ConstantUtil {
@@ -82,6 +82,31 @@ public static final String LEADING_ZEROS = "100";
     public String coordinateFormatter(double coordinate){
         return String.format(Locale.ROOT, SIX_DECIMAL_FORMAT, coordinate);
     }
+
+    public static String GET_DISPLAY_TIME_DATE(String date){
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy MMMM EEEE HH:mm a", Locale.ENGLISH);
+        LocalDateTime dateTime = LocalDateTime.parse(date, inputFormatter);
+        return dateTime.format(outputFormatter);
+
+    }
+    public static String GET_DISPLAY_TIME_DAY(String date){
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy MMM EEE dd HH:mm a", Locale.ENGLISH);
+        LocalDateTime dateTime = LocalDateTime.parse(date, inputFormatter);
+        return dateTime.format(outputFormatter);
+
+    }
+
+    public static int extractOrderNumber(String orderNumber) {
+        try {
+            return Integer.parseInt(orderNumber.replaceAll("[^\\d]", ""));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+
 
 
 /*    public static final String getCurrentDate(String dFormat, String dateToFormat){

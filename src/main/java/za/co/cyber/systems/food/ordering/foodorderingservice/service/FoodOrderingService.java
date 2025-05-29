@@ -24,6 +24,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -1398,7 +1400,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderHistoryDto = new OrderHistoryDto();
 
             orderHistoryDto.setId(orderHistory.getId());
-            orderHistoryDto.setOrderDate(orderHistory.getPlaceOrder().getDate());
+            orderHistoryDto.setOrderDate(GET_DISPLAY_TIME_DAY(orderHistory.getPlaceOrder().getDate()));
             orderHistoryDto.setStoreName(getShopName(orderHistory.getPlaceOrder().getShopId()));
 
             MenuItem menuItem = null;
@@ -1425,6 +1427,19 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderHistoryDtoList.add(orderHistoryDto);
         }
 
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+
+        Collections.sort(orderHistoryDtoList, (o1, o2) -> {
+            try {
+                Date d1 = sdf.parse(o1.getOrderDate());
+                Date d2 = sdf.parse(o2.getOrderDate());
+                return d2.compareTo(d1); // Descending (latest first)
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return 0;
+            }
+        });
+
         return orderHistoryDtoList;
     }
 
@@ -1443,7 +1458,11 @@ public class FoodOrderingService implements IFoodOrderingService {
                 orderStatusDto.setStoreName(shop.getShopName());
                 orderStatusDto.setShopImage(shop.getImageDataLogoBin());
                 orderStatusDto.setOrderStatus(placeOrder.getOrderStatus());
-                orderStatusDto.setOrderDate(placeOrder.getDate());
+
+                if(placeOrder.getOrderStatus() == null) {
+                    orderStatusDto.setOrderStatus("Invalid");
+                }
+                orderStatusDto.setOrderDate(GET_DISPLAY_TIME_DAY(placeOrder.getDate()));
                 orderStatusDto.setOrderNumber(placeOrder.getOrderNumber());
 
             } catch (ShopNotFoundException e) {
@@ -1453,6 +1472,25 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderStatusDetailsDtos.add(orderStatusDto);
 
         }
+
+   /*     Collections.sort(orderStatusDetailsDtos, (o1, o2) -> {
+            int num1 = extractOrderNumber(o1.getOrderNumber());
+            int num2 = extractOrderNumber(o2.getOrderNumber());
+            return Integer.compare(num2, num1); // Descending order
+        });*/
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+
+        Collections.sort(orderStatusDetailsDtos, (o1, o2) -> {
+            try {
+                Date d1 = sdf.parse(o1.getOrderDate());
+                Date d2 = sdf.parse(o2.getOrderDate());
+                return d2.compareTo(d1); // Descending (latest first)
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return 0;
+            }
+        });
 
         return orderStatusDetailsDtos;
     }

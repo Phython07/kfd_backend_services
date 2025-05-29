@@ -116,7 +116,8 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
 
         // Format the date
         String currentDate = todayStart.format(formatter);
-        Criteria criteria1 = where("userId").is(customerId).and("orderStatus")
+        Criteria criteria1 = where("userId").is(customerId)
+                .and("orderStatus")
                 .nin("ORDER_COMPLETED_FINAL")
                 .and("checkdate").gte(currentDate);
         return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
