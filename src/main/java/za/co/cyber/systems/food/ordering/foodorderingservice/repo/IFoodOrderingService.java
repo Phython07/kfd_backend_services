@@ -7,6 +7,7 @@ import za.co.cyber.systems.food.ordering.foodorderingservice.model.*;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,14 +23,14 @@ public interface IFoodOrderingService {
     public MenuItem updateMenu(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData);
     public MenuItem updateMenuImage(MenuItem updatedMenuItem, String menuId, InputStream incomingImageData);
 
-    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, String date);
+    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, Date date);
 
-    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
+    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber,String shopId);
     public List<PlaceOrder> findAllOrdersByStatus(String status);
     public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status);
 
     public PlaceOrder placeOrder(PlaceOrder placeOrder) throws FailedToPlaceOrderException;
-    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
+    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status, String shopId);
 
     public Shop findShopByName(String name);
     public void verifyStore(Shop verifyShop);

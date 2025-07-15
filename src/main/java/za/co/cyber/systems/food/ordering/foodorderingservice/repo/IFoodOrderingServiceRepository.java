@@ -34,7 +34,7 @@ public interface IFoodOrderingServiceRepository{
     public Optional<MenuItem> findMenuByName(String menuName);
     public Optional<Shop> findShopByName(String shopName);
     public Optional<MenuItem> findMenuById(String menuId);
-    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber);
+    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber, String shopId);
     public List<PlaceOrder> findAllOrdersByStatus(String status);
 
     public List<PlaceOrder> findAllOrdersByCustomerId(String customerId);
@@ -58,13 +58,13 @@ public interface IFoodOrderingServiceRepository{
 
     public OrderHistory saveOrderHistory(OrderHistory orderHistory);
 
-    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, String date);
+    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, Date date);
 
     public MenuItem updateMenu(MenuItem updateMenuItem, String name);
 
     public MenuItem uploadMenuItemImage(String shopId, String categoryId,String menuItemId);
 
-    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status);
+    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status, String shopId);
 
     public List<MenuItem> findMenuItemByShopId(String shopId, String categoryId);
     public List<MenuItem> findMenuItemByCategoryId(String categoryId);

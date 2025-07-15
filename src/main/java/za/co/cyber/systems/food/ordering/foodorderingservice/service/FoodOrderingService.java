@@ -71,7 +71,7 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, String date) {
+    public PlaceOrder updatePlacedOrder(String orderStatus, String orderNumber, Date date) {
         return foodOrderingServiceRepository.updatePlacedOrder(orderStatus,orderNumber,date);
     }
 
@@ -235,11 +235,15 @@ public class FoodOrderingService implements IFoodOrderingService {
         String orderNumber = null;
         String orderNumberRef = null;
         String currentDateTime = getCurrentDateTimeFormatter();
+        Date orderDate = new Date();
+
+
+
         logger.info("**** currentDateTime *****"+currentDateTime);
-        placeOrder.setDate(currentDateTime);
+        placeOrder.setDate(orderDate);
 
         currentDateTime = getCurrentDateFormatter(currentDateTime);
-        placeOrder.setCheckdate(currentDateTime);
+        placeOrder.setCheckdate(orderDate);
         logger.info("**** currentDate  *****"+currentDateTime);
 
         logger.info("**** getLastThreeCharacters  *****"+getLastThreeCharacters("6542bddc6b6ba7707a480b62"));
@@ -282,7 +286,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             logger.info("**** saveOrderManager Success  *****" );
         }
 
-        placeOrder.setDate(getCurrentDateTimeFormatter());
+        placeOrder.setDate(orderDate);//getCurrentDateTimeFormatter());
         placeOrder.setOrderNumberRef(orderNumberRef);
         placeOrder.setOrderNumber(orderNumber);
         placeOrder.setOrderStatus(OrderStatusEnum.NEW.name());
@@ -416,27 +420,27 @@ public class FoodOrderingService implements IFoodOrderingService {
     }
 
     @Override
-    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status) {
+    public PlaceOrder findOrdersByOrderNumberAndStatus(String orderNumber, String status,String shopId) {
         //todo if status is completed do m=something
 
         logger.info("findOrdersByOrderNumberAndStatus() => "+status);
         switch(status){
             case "NEW":
                 logger.info("Order Number: "+orderNumber+" Changed to "+status);
-                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber, status, shopId);
             case "IN_PROGRESS":
                 logger.info("Order Number: "+orderNumber+" Changed to InProgress");
-                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber, status, shopId);
 
             case "DELIVERY_ACCEPTED" :
                 logger.info("Order Number: "+orderNumber+" Changed to Delivery accepted");
-                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,"WAITING_DELIVERY_PICKUP");
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,"WAITING_DELIVERY_PICKUP", shopId);
 
             case "ORDER_COMPLETED":
                 //DETERMINE THE DELIVERY METHOD
                 logger.info("Order Number: "+orderNumber+" Changed to Completed");
 
-                List<PlaceOrder> orderList = foodOrderingServiceRepository.findOrdersByOrderNumber(orderNumber);
+                List<PlaceOrder> orderList = foodOrderingServiceRepository.findOrdersByOrderNumber(orderNumber, shopId);
                 boolean isDeliveryIncluded = false;
 
                 for (PlaceOrder placeOrder : orderList ){
@@ -450,16 +454,16 @@ public class FoodOrderingService implements IFoodOrderingService {
                     status = OrderStatusEnum.AWAITING_CUSTOMER_COLLECTION.name();
                 }
 
-                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status, shopId);
             case "ORDER_CANCELLED":
                 logger.info("##ORDER_CANCELLED for order number "+orderNumber);
-                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status, shopId);
 
             case "AWAITING_DELIVERY_COLLECTION":
                 status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
                 logger.info("##AWAITING_DELIVERY_COLLECTION for order number "+orderNumber);
 
-                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+                return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status, shopId);
 
             /*case "AWAITING_CUSTOMER_COLLECTION":
                 status = OrderStatusEnum.AWAITING_DELIVERY_COLLECTION.name();
@@ -488,7 +492,7 @@ public class FoodOrderingService implements IFoodOrderingService {
                 return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
 */
         }
-        return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status);
+        return foodOrderingServiceRepository.findOrdersByOrderNumberAndStatus(orderNumber,status,shopId);
     }
 
     @Override
@@ -554,6 +558,21 @@ public class FoodOrderingService implements IFoodOrderingService {
 
     @Override
     public List<Order> findAllOrders() {
+
+
+
+/*        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+
+        Collections.sort(partnerBankInfoDtoList, (o1, o2) -> {
+            try {
+                Date d1 = sdf.parse(o1.getDateCreated());
+                Date d2 = sdf.parse(o2.getDateCreated());
+                return d2.compareTo(d1); // Descending (latest first)
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return 0;
+            }
+        });       */
         return foodOrderingServiceRepository.findAllOrders();
     }
 
@@ -561,18 +580,43 @@ public class FoodOrderingService implements IFoodOrderingService {
 
 
     @Override
-    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber) {
-        return foodOrderingServiceRepository.findOrdersByOrderNumber(orderNumber);
+    public List<PlaceOrder> findOrdersByOrderNumber(String orderNumber, String shopId) {
+        return foodOrderingServiceRepository.findOrdersByOrderNumber(orderNumber, shopId);
     }
 
     @Override
     public List<PlaceOrder> findAllOrdersByStatus(String status) {
-        return foodOrderingServiceRepository.findAllOrdersByStatus(status);
+
+        List<PlaceOrder> listOfPlacedOrders = foodOrderingServiceRepository.findAllOrdersByStatus(status);
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+
+        Collections.sort(listOfPlacedOrders, (o1, o2) -> {
+                Date d1 = o1.getDate();
+                Date d2 = o2.getDate();
+                return d2.compareTo(d1); // Descending (latest first)
+
+        });
+
+        //todo sort by date
+        return listOfPlacedOrders;
     }
 
     @Override
     public List<PlaceOrder> findAllLastThirtyOrdersByStatus(String status) {
-        return foodOrderingServiceRepository.findAllLastThirtyOrdersByStatus(status);
+
+        List<PlaceOrder> listOfPlacedOrders = foodOrderingServiceRepository.findAllLastThirtyOrdersByStatus(status);
+
+
+        Collections.sort(listOfPlacedOrders, (o1, o2) -> {
+
+                Date d1 = o1.getDate();
+                Date d2 = o2.getDate();
+                return d2.compareTo(d1); // Descending (latest first)
+
+        });
+
+        return listOfPlacedOrders;
     }
 
     @Override
@@ -1091,6 +1135,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             */
 
             BigDecimal newBalance = account.getBalance().add(amount);
+            account.setBalance(newBalance);
             logger.info("**** creditAccount *** updating account");
             updateAccount(account);
             logger.info("**** creditAccount *** updated account");
@@ -1192,6 +1237,18 @@ public class FoodOrderingService implements IFoodOrderingService {
             partnerBankInfoDtoList.add(partnerBankInfoDto);
         }
 
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+
+        Collections.sort(partnerBankInfoDtoList, (o1, o2) -> {
+            try {
+                Date d1 = sdf.parse(o1.getDateCreated());
+                Date d2 = sdf.parse(o2.getDateCreated());
+                return d2.compareTo(d1); // Descending (latest first)
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return 0;
+            }
+        });
 
         return partnerBankInfoDtoList;
     }
@@ -1454,14 +1511,23 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderStatusDto = new OrderStatusDetailsDto();
             orderStatusDto.setId(placeOrder.getId());
             try {
+                //find shop info
                Shop shop = findShopById(placeOrder.getShopId()).get();
                 orderStatusDto.setStoreName(shop.getShopName());
                 orderStatusDto.setShopImage(shop.getImageDataLogoBin());
                 orderStatusDto.setOrderStatus(placeOrder.getOrderStatus());
+                MenuCategory menuCategory = findMenuCategoryById(placeOrder.getCategoryId());
+                if(menuCategory != null) {
+                    orderStatusDto.setCategoryName(menuCategory.getName());
+                }else{
+                    orderStatusDto.setCategoryName("N/A");
+                }
+
 
                 if(placeOrder.getOrderStatus() == null) {
                     orderStatusDto.setOrderStatus("Invalid");
                 }
+                //todo fix display date
                 orderStatusDto.setOrderDate(GET_DISPLAY_TIME_DAY(placeOrder.getDate()));
                 orderStatusDto.setOrderNumber(placeOrder.getOrderNumber());
 

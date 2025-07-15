@@ -17,6 +17,7 @@ public class OrderStatusDetailsDto {
  private String orderStatus;
  private String orderDescription;
  private String storeName;
+ private String categoryName;
 
  private String orderMessage;
 

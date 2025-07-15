@@ -388,7 +388,7 @@ public class FoodDeliveryController {
     public ResponseEntity<List<PlacedOrders>> findAllPlacedOrdersByShopId(@PathVariable("shopId") String shopId, @PathVariable("status") String status){
         List<PlaceOrder> placedOrdersList = foodOrderingService.findAllPlacedOrdersByShopIdAndStatus(shopId, status);
         List<PlacedOrders> placedOrders = buildPlacedOrder(placedOrdersList);
-        logger.info("findAllPlacedOrdersByStatus found {0}",placedOrders.size());
+        logger.info("findAllPlacedOrdersByShopNStatus found " + placedOrders.size());
         return new ResponseEntity<>(placedOrders, HttpStatus.OK);
     }
     @GetMapping("/view/available/deliveries")
@@ -482,18 +482,18 @@ public class FoodDeliveryController {
     }
 
 
-    @PutMapping("/update-placed-order/{orderNumber}/{status}")
-    public ResponseEntity<PlaceOrder> findUpdatePlacedOrders(@PathVariable("orderNumber") String orderNumber, @PathVariable("status") String orderStatus){
+    @PutMapping("/update-placed-order/{orderNumber}/{status}/{shopId}")
+    public ResponseEntity<PlaceOrder> findUpdatePlacedOrders(@PathVariable("orderNumber") String orderNumber, @PathVariable("status") String orderStatus,@PathVariable("shopId") String shopId){
         logger.info("findUpdatePlacedOrders "+orderNumber+" update to status "+orderStatus);
-        PlaceOrder updatedPlaceOrder = foodOrderingService.findOrdersByOrderNumberAndStatus(orderNumber,orderStatus);
+        PlaceOrder updatedPlaceOrder = foodOrderingService.findOrdersByOrderNumberAndStatus(orderNumber,orderStatus, shopId);
         logger.info(" UpdatePlacedOrders completed");
 
         return new ResponseEntity<>(updatedPlaceOrder, HttpStatus.OK);
     }
 
-    @GetMapping("/find-order/{orderNumber}")
-    public ResponseEntity<List<PlaceOrder>> findOrder(@PathVariable("orderNumber") String orderNumber){
-        List<PlaceOrder> orderList = foodOrderingService.findOrdersByOrderNumber(orderNumber);
+    @GetMapping("/find-order/{orderNumber}/{shopId}")
+    public ResponseEntity<List<PlaceOrder>> findOrder(@PathVariable("orderNumber") String orderNumber, @PathVariable("shopId") String shopId){
+        List<PlaceOrder> orderList = foodOrderingService.findOrdersByOrderNumber(orderNumber,shopId);
         return new ResponseEntity<>(orderList, HttpStatus.OK);
     }
 

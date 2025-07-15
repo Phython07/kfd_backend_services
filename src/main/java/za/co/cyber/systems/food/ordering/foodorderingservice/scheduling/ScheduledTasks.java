@@ -70,13 +70,13 @@ public class ScheduledTasks {
 
     @Scheduled(fixedRate = 60000)
     public void createOrderHistory() throws InterruptedException {
-        //logger.debug("createOrderHistory {}"+ dateFormat.format(new Date()));
+        logger.debug("createOrderHistory {}"+ dateFormat.format(new Date()));
         OrderHistory orderHistory;
 
         // find orders with completed status
         List<PlaceOrder> listOfCompletedOrders = foodOrderingService.findAllLastThirtyOrdersByStatus(OrderStatusEnum.ORDER_COMPLETED.name());
 
-       // logger.debug("number of orders: "+listOfCompletedOrders.size());
+        logger.debug("number of orders: "+listOfCompletedOrders.size());
 
         for(PlaceOrder placeOrder : listOfCompletedOrders){
 

@@ -3,6 +3,7 @@ package za.co.cyber.systems.food.ordering.foodorderingservice.model;
 import org.springframework.data.annotation.Id;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
@@ -16,11 +17,11 @@ public class PlacedOrders {
 
      private boolean isDeliveryIncluded;
 
-    private String date;
+    private Date date;
 
     public PlacedOrders(){}
 
-    public PlacedOrders(String orderNumber, String orderStatusEnum, List<Order> listOfOrders, String date,boolean isDeliveryIncluded) {
+    public PlacedOrders(String orderNumber, String orderStatusEnum, List<Order> listOfOrders, Date date,boolean isDeliveryIncluded) {
         this.orderNumber = orderNumber;
         this.orderStatusEnum = orderStatusEnum;
         this.listOfOrders = listOfOrders;
@@ -64,11 +65,11 @@ public class PlacedOrders {
     }
 
 
-    public String getDate() {
+    public Date getDate() {
         return date;
     }
 
-    public void setDate(String date) {
+    public void setDate(Date date) {
         this.date = date;
     }
 

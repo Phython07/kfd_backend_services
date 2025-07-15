@@ -1,12 +1,14 @@
 package za.co.cyber.systems.food.ordering.foodorderingservice.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
-
+@Document(collection = "placeorder")
 public class PlaceOrder {
 
 
@@ -20,8 +22,8 @@ public class PlaceOrder {
     private String shopId;
     private String userId;
     private String categoryId;
-    private String date;
-    private String checkdate;
+    private Date date;
+    private Date checkdate;
     private String  errorMessage;
 
     private String latitude;
@@ -83,7 +85,7 @@ public class PlaceOrder {
         this.paymentType = paymentType;
     }
 
-    public PlaceOrder(String orderNumber, String orderStatusEnum, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, String date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
+    public PlaceOrder(String orderNumber, String orderStatusEnum, ArrayList<String> listOfOrders, List<Order> listOfOrdersObj, String shopId, String userId, String categoryId, Date date, String errorMessage, String latitude, String longitude, String deliveryAddress, String collectOrDeliver, String deliveryFee, String serviceFee, String itemsTotal, String total, String partnerAccountNumber, String customerAccountNumber, String paymentType) {
         this.orderNumber = orderNumber;
         this.orderStatus = orderStatusEnum;
         this.listOfOrders = listOfOrders;
@@ -167,11 +169,11 @@ public class PlaceOrder {
     }
 
 
-    public String getDate() {
+    public Date getDate() {
         return date;
     }
 
-    public void setDate(String date) {
+    public void setDate(Date date) {
         this.date = date;
     }
 
@@ -319,11 +321,11 @@ public class PlaceOrder {
                 '}';
     }
 
-    public String getCheckdate() {
+    public Date getCheckdate() {
         return checkdate;
     }
 
-    public void setCheckdate(String checkdate) {
+    public void setCheckdate(Date checkdate) {
         this.checkdate = checkdate;
     }
 

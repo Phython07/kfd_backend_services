@@ -11,10 +11,7 @@ import java.text.SimpleDateFormat;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 public class ConstantUtil {
 
@@ -90,11 +87,11 @@ public static final String LEADING_ZEROS = "100";
         return dateTime.format(outputFormatter);
 
     }
-    public static String GET_DISPLAY_TIME_DAY(String date){
+    public static String GET_DISPLAY_TIME_DAY(Date date){
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy MMM EEE dd HH:mm a", Locale.ENGLISH);
-        LocalDateTime dateTime = LocalDateTime.parse(date, inputFormatter);
-        return dateTime.format(outputFormatter);
+        //LocalDateTime dateTime = LocalDateTime.parse(date, inputFormatter);
+        return ""+date;//dateTime.format(outputFormatter);
 
     }
 
