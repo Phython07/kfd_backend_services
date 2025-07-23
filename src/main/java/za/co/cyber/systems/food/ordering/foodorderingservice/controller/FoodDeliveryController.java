@@ -395,7 +395,7 @@ public class FoodDeliveryController {
     public ResponseEntity<List<OrderAvailableForDeliveryDto>> findAllAvailableDeliveries() throws ShopNotFoundException {
 
         List<OrderAvailableForDeliveryDto> listOfAllAvailableDeliveries = foodOrderingService.findAllAvailableDeliveries();
-        logger.info("findAllAvailableDeliveries found {0}",listOfAllAvailableDeliveries.size());
+        logger.info("findAllAvailableDeliveries found " + listOfAllAvailableDeliveries.size());
         return new ResponseEntity<>(listOfAllAvailableDeliveries, HttpStatus.OK);
     }
 

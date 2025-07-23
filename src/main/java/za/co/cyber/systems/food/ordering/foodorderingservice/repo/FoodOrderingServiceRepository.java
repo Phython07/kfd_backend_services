@@ -174,7 +174,19 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
     @Override
     public List<PlaceOrder> findOrdersWaitingDelivery() {
         //todo disply orders by radius
-        Criteria criteria1 = where("checkdate").gte(getCurrentDate()).and("orderStatus").is("WAITING_DELIVERY_PICKUP");
+        LocalDate todayStart = LocalDate.now();
+
+        // Start and end of that day
+        LocalDateTime startOfDay = todayStart.atStartOfDay(); // 2025-07-07T00:00:00
+        LocalDateTime endOfDay = todayStart.atTime(LocalTime.MAX);
+
+        // Convert to java.util.Date for MongoDB
+        Date startDate = Date.from(startOfDay.atZone(ZoneId.systemDefault()).toInstant());
+        Date endDate = Date.from(endOfDay.atZone(ZoneId.systemDefault()).toInstant());
+
+
+
+        Criteria criteria1 = where("checkdate").gte(startDate).lte(endDate).and("orderStatus").is("WAITING_DELIVERY_PICKUP");
         return mongoTemplate.find(query(criteria1),PlaceOrder.class, PLACE_ORDER_COLLECTION);
     }
 
@@ -647,7 +659,7 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         Date startDate = Date.from(sixDaysAgoStart.toInstant());
         Date endDate = Date.from(now.toInstant()); // current time
 
-        Criteria criteria = Criteria.where("checkdate").ne(null)
+        Criteria criteria = Criteria.where("checkdate").ne(null).and("userId").is(customerId)
                 .andOperator(
                         Criteria.where("checkdate").gte(startDate),
                         Criteria.where("checkdate").lte(endDate)
