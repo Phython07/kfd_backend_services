@@ -659,7 +659,8 @@ public class FoodOrderingServiceRepository implements IFoodOrderingServiceReposi
         Date startDate = Date.from(sixDaysAgoStart.toInstant());
         Date endDate = Date.from(now.toInstant()); // current time
 
-        Criteria criteria = Criteria.where("checkdate").ne(null).and("userId").is(customerId)
+        Criteria criteria = Criteria.where("checkdate").ne(null)
+                .and("userId").is(customerId)
                 .andOperator(
                         Criteria.where("checkdate").gte(startDate),
                         Criteria.where("checkdate").lte(endDate)
