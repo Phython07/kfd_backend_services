@@ -23,11 +23,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static za.co.cyber.systems.food.ordering.foodorderingservice.util.ConstantUtil.*;
@@ -589,7 +586,7 @@ public class FoodOrderingService implements IFoodOrderingService {
 
         List<PlaceOrder> listOfPlacedOrders = foodOrderingServiceRepository.findAllOrdersByStatus(status);
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+        SimpleDateFormat sdf = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.ENGLISH);
 
         Collections.sort(listOfPlacedOrders, (o1, o2) -> {
                 Date d1 = o1.getDate();
@@ -1237,7 +1234,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             partnerBankInfoDtoList.add(partnerBankInfoDto);
         }
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+        SimpleDateFormat sdf = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.ENGLISH);
 
         Collections.sort(partnerBankInfoDtoList, (o1, o2) -> {
             try {
@@ -1484,7 +1481,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             orderHistoryDtoList.add(orderHistoryDto);
         }
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+        SimpleDateFormat sdf = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy",Locale.ENGLISH);//"yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
 
         Collections.sort(orderHistoryDtoList, (o1, o2) -> {
             try {
@@ -1545,7 +1542,7 @@ public class FoodOrderingService implements IFoodOrderingService {
             return Integer.compare(num2, num1); // Descending order
         });*/
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM EEE dd hh:mm a", Locale.ENGLISH);
+        SimpleDateFormat sdf = new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.ENGLISH);
 
         Collections.sort(orderStatusDetailsDtos, (o1, o2) -> {
             try {
